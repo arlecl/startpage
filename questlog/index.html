@@ -9,7 +9,7 @@
 <style>
 /* VOICE everyday tool dressed as a game window: the to-do list is the whole screen
    IDEA an in-game journal window: dark stone frame, a dark scrolling quest list on the left, a parchment page on the right, a row of action buttons along the bottom
-   PICTURE the window itself; quest titles coloured by difficulty, realm headers with collapse boxes, the open quest written on parchment
+   PICTURE the window itself; quest titles coloured by difficulty, project headers with collapse boxes, the open quest written on parchment
    COLOUR charcoal frame with bronze bevels, near-black list, parchment page, ink brown; difficulty grey, green, gold, orange; crimson buttons
    TYPE Cinzel for parchment headings, Alegreya for parchment text, Alegreya Sans for the list
    LAYOUT two panes inside one window on a laptop; on phones the list fills the window and the parchment slides up as a sheet */
@@ -112,7 +112,7 @@ dialog .foot .rb{flex:1 1 auto}
   <div class="panes">
     <section class="left" aria-label="Quests">
       <div class="ltop">
-        <select id="realm" aria-label="Show realm"></select>
+        <select id="realm" aria-label="Show project"></select>
         <input id="search" type="search" placeholder="Search" aria-label="Search quests">
       </div>
       <div class="tabs" id="filt">
@@ -122,7 +122,7 @@ dialog .foot .rb{flex:1 1 auto}
         <button class="tab" data-f="done">Completed</button>
       </div>
       <div class="qs" id="quests"></div>
-      <form class="lfoot" id="addrealm"><input id="rname" placeholder="New realm (project)" aria-label="New project name" maxlength="60"><button class="rb">Add</button></form>
+      <form class="lfoot" id="addrealm"><input id="rname" placeholder="New project" aria-label="New project name" maxlength="60"><button class="rb">Add</button></form>
     </section>
     <section class="page" id="detail" aria-label="Quest details"></section>
   </div>
@@ -166,7 +166,7 @@ dialog .foot .rb{flex:1 1 auto}
 <script>
 {
 const TIERS=[{k:0,n:"Errand",xp:10,c:"var(--t0)"},{k:1,n:"Quest",xp:25,c:"var(--t1)"},{k:2,n:"Heroic",xp:50,c:"var(--t2)"},{k:3,n:"Epic",xp:100,c:"var(--t3)"}];
-const RANKS=["Wandering novice","Village helper","Road-worn squire","Trusted sellsword","Captain of tasks","Keeper of many realms","Grand questmaster","Legend of the log"];
+const RANKS=["Wandering novice","Village helper","Road-worn squire","Trusted sellsword","Captain of tasks","Keeper of many projects","Grand questmaster","Legend of the log"];
 const LS="questlog.v1";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
@@ -265,7 +265,7 @@ function renderHead(){
   $("lvl").textContent=L.l;$("lvlname").textContent=RANKS[Math.min(L.l-1,RANKS.length-1)];
   $("xptxt").textContent=L.xp+" / "+L.need+" renown";$("xpfill").style.width=(L.xp/L.need*100)+"%";
   $("count").textContent="Quests: "+act;
-  $("realm").innerHTML=`<option value="all">All realms</option><option value="global">Wanderings (no project)</option>${S.projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}`;
+  $("realm").innerHTML=`<option value="all">All projects</option><option value="global">Wanderings (no project)</option>${S.projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}`;
   $("realm").value=realm;
 }
 function tag(x){
@@ -293,7 +293,7 @@ function renderDetail(){
   el.innerHTML=`<button class="close" id="dx" aria-label="Close quest">×</button>
   <input class="ttl" id="f-title" value="${esc(x.title)}" aria-label="Quest title" maxlength="140">
   <div class="line">
-    <label>Realm <select class="inkf" id="f-proj"><option value="">Wanderings</option>${S.projects.map(p=>`<option value="${esc(p.id)}"${p.id===x.project?" selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
+    <label>Project <select class="inkf" id="f-proj"><option value="">Wanderings</option>${S.projects.map(p=>`<option value="${esc(p.id)}"${p.id===x.project?" selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
     <label>Due <input class="inkf" type="date" id="f-due" value="${esc(x.due)}"></label>
   </div>
   <h2>Objectives${od.length?` (${od.filter(o=>o.d).length}/${od.length})`:""}</h2>
