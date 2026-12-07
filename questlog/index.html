@@ -343,8 +343,8 @@ function renderDetail(){
   <h2>Objectives${od.length?` (${od.filter(o=>o.d).length}/${od.length})`:""}</h2>
   ${od.map((o,i)=>`<div class="obj${o.d?" ok":""}"><input type="checkbox" data-o="${i}" ${o.d?"checked":""} aria-label="Done"><span>${esc(o.t)}</span><span class="st">${o.d?"1/1":"0/1"}</span><button class="x" data-ox="${i}" aria-label="Remove objective">×</button></div>`).join("")}
   <form class="addobj" id="addobj"><input id="oname" placeholder="Add an objective…" aria-label="New objective" maxlength="200"></form>
-  <h2>Description</h2>
-  <textarea class="inkf" id="f-notes" placeholder="Write the quest text: context, links, who's waiting on it…" aria-label="Description">${esc(x.notes)}</textarea>
+  <h2>Status</h2>
+  <textarea class="inkf" id="f-notes" placeholder="Where does it stand? Progress, blockers, who you're waiting on…" aria-label="Status">${esc(x.notes)}</textarea>
   <h2>Rewards</h2>
   <div class="rw"><span class="coin"><i>${t.xp}</i>Renown</span>
   <label class="line" style="margin:0">Difficulty <select class="inkf" id="f-tier">${TIERS.map(o=>`<option value="${o.k}"${o.k===x.tier?" selected":""}>${o.n}</option>`).join("")}</select></label></div>
