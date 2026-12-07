@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quest Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool dressed as a game window: the to-do list is the whole screen
+   IDEA an in-game journal window: dark stone frame, a dark scrolling quest list on the left, a parchment page on the right, a row of action buttons along the bottom
+   PICTURE the window itself; quest titles coloured by difficulty, realm headers with collapse boxes, the open quest written on parchment
+   COLOUR charcoal frame with bronze bevels, near-black list, parchment page, ink brown; difficulty grey, green, gold, orange; crimson buttons
+   TYPE Cinzel for parchment headings, Alegreya for parchment text, Alegreya Sans for the list
+   LAYOUT two panes inside one window on a laptop; on phones the list fills the window and the parchment slides up as a sheet */
+:root{color-scheme:dark;--stone:#26231f;--stone2:#3a352e;--bronze:#a98a4b;--bronze2:#5d4a26;--list:#0f0e0c;--hd:#c9c3b6;--page:#e9d8b0;--page2:#d9c28e;--ink:#2b1a0b;--soft:#6a5233;--gold:#f2cf4a;--red:#b0281c;--t0:#a3a3a3;--t1:#4fd34f;--t2:#f2cf4a;--t3:#ff8a2b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:#eee;font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;background:#151311;background-image:radial-gradient(ellipse at 50% -10%,#3b3024 0,transparent 55%),radial-gradient(ellipse at 50% 120%,#1f2a1d 0,transparent 55%)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{height:100%;display:flex;align-items:center;justify-content:center;padding:14px max(12px,2vw)}
+.win{width:100%;max-width:1100px;height:min(100%,820px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(#2e2a25,#1e1b18);border-radius:8px;padding:6px 10px 10px;box-shadow:inset 0 0 0 2px var(--bronze2),inset 0 0 0 3px #000,0 0 0 2px #000,0 20px 50px rgba(0,0,0,.75)}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:4px 4px 8px}
+.bar h1{grid-column:2;margin:0;font:700 19px/1 Cinzel,Georgia,serif;color:var(--gold);text-shadow:0 1px 0 #000;letter-spacing:.03em;padding:6px 26px;background:linear-gradient(#141210,#2a2621);border:1px solid var(--bronze2);border-radius:4px}
+.lvl{grid-column:1;grid-row:1;display:flex;align-items:center;gap:8px}
+.badge{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 16px Cinzel,serif;color:#1b1206;background:radial-gradient(circle at 35% 30%,#fbe7a6,#c9a24a 55%,#6d5220);box-shadow:0 0 0 2px #000,0 0 0 3px var(--bronze)}
+.xpw{flex:1;max-width:220px;font-size:13px;color:#cbbf9f}
+.xpbar{height:9px;border-radius:5px;background:#000;box-shadow:0 0 0 1px var(--bronze2);overflow:hidden;margin-top:2px}
+.xpbar i{display:block;height:100%;background:linear-gradient(#8b5cf6,#4c1d95);transition:width .6s ease}
+.count{grid-column:3;justify-self:end;font-size:14px;color:var(--gold);padding:3px 10px;border:1px solid var(--bronze2);border-radius:4px;background:#121110;white-space:nowrap}
+.panes{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:8px;min-height:0}
+.left{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:var(--list);border:1px solid var(--bronze2);box-shadow:inset 0 0 0 1px #000;border-radius:4px;min-height:0}
+.ltop{display:flex;gap:6px;padding:8px 8px 4px}
+.ltop select,.ltop input{min-height:40px;padding:0 10px;font-size:16px;background:#1b1916;border:1px solid #4a3f2c;border-radius:4px}
+.ltop select{flex:0 1 46%}.ltop input{flex:1}
+.tabs{display:flex;gap:2px;padding:4px 8px 0;border-bottom:1px solid #3a3226;overflow-x:auto}
+.tab{flex:none;min-height:36px;padding:0 12px;border:1px solid #3a3226;border-bottom:0;border-radius:6px 6px 0 0;background:#191714;color:#bdb3a0;font-size:15px}
+.tab[aria-pressed=true]{background:#2b261f;color:var(--gold)}
+.qs{overflow:auto;padding:6px 4px 10px;scrollbar-color:#5d4a26 #0f0e0c}
+.grp{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:2px 6px;border:0;background:none;color:var(--hd);font-size:16px;text-align:left}
+.grp:hover{color:#fff}
+.box{flex:none;width:15px;height:15px;display:grid;place-items:center;border-radius:3px;background:linear-gradient(#c8392b,#7a1a12);box-shadow:0 0 0 1px #000;color:#fff;font:700 12px/1 system-ui;font-family:system-ui}
+.grp .n{margin-left:auto;font-size:13px;color:#8d8577}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:30px;padding:2px 8px 2px 29px;border:0;background:none;text-align:left;color:var(--tc);font-size:16px}
+.q:hover{background:linear-gradient(90deg,rgba(255,255,255,.1),transparent)}
+.q[aria-current=true]{background:linear-gradient(90deg,rgba(242,207,74,.35),rgba(242,207,74,.08) 70%,transparent);color:#fff6cf}
+.q .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q .tag{font-size:14px;white-space:nowrap;color:var(--tc)}
+.q .tag.late{color:#ff4b3a}
+.q.done .tt::after{content:" ✓";color:#4fd34f}
+.lfoot{display:flex;gap:6px;padding:8px;border-top:1px solid #3a3226}
+.lfoot input{flex:1;min-height:40px;padding:0 10px;background:#1b1916;border:1px solid #4a3f2c;border-radius:4px;font-size:16px}
+.empty{padding:28px 14px;color:#8d8577;font-style:italic;text-align:center}
+.note{font-size:14px;color:#8d8577;padding:8px 10px}
+.linkbtn{border:0;background:none;color:var(--gold);text-decoration:underline;padding:0}
+.page{position:relative;overflow:auto;border-radius:4px;border:1px solid var(--bronze2);box-shadow:inset 0 0 0 1px #000;padding:18px clamp(16px,3vw,30px) 24px;color:var(--ink);font:17px/1.5 Alegreya,Georgia,serif;background:radial-gradient(ellipse at 50% 40%,var(--page) 55%,var(--page2) 100%);scrollbar-color:#8a6a3a transparent}
+.page h2{font:700 15px/1.2 Cinzel,serif;color:#3b2208;margin:20px 0 4px}
+.ttl{display:block;width:100%;margin:0;padding:2px 4px;border:1px solid transparent;border-radius:3px;background:none;font:700 clamp(22px,2.6vw,28px)/1.15 Cinzel,Georgia,serif;color:#2a1504}
+.inkf{border:1px solid transparent;border-radius:3px;background:none;color:var(--ink)}
+.inkf:hover,.ttl:hover{border-color:rgba(106,82,51,.35)}
+.inkf:focus,.ttl:focus{border-color:var(--soft);background:rgba(255,250,235,.5);outline:none}
+.line{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:16px;color:var(--soft);margin-top:4px}
+.line label{display:flex;align-items:center;gap:4px}
+.line select,.line input{min-height:36px;padding:0 4px;font-size:16px}
+.obj{display:flex;align-items:flex-start;gap:8px;padding:2px 0}
+.obj input[type=checkbox]{flex:none;width:20px;height:20px;margin-top:4px;accent-color:#6b4a14}
+.obj span{flex:1;overflow-wrap:anywhere}
+.obj .st{flex:none;font-size:15px;color:var(--soft)}
+.obj.ok span{color:#5d6b3a}
+.obj .x{flex:none;width:32px;height:32px;border:0;background:none;color:var(--soft);font-size:18px;opacity:.5}
+.obj:hover .x{opacity:1}
+.addobj{display:flex;gap:6px;margin-top:4px}
+.addobj input{flex:1;min-height:38px;padding:0 6px;font-size:16px;border:1px dashed rgba(106,82,51,.5);border-radius:3px;background:none}
+textarea.inkf{width:100%;min-height:120px;padding:4px;resize:vertical;font:17px/1.5 Alegreya,Georgia,serif}
+.rw{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.coin{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:6px;background:linear-gradient(#5b4128,#3a2816);color:#f4e3b5;box-shadow:inset 0 0 0 1px #000,0 0 0 1px var(--bronze)}
+.coin i{width:30px;height:30px;border-radius:5px;background:radial-gradient(circle at 35% 30%,#fbe7a6,#c9a24a 55%,#6d5220);box-shadow:inset 0 0 0 1px #000;display:grid;place-items:center;font:700 13px Cinzel,serif;color:#2a1504;font-style:normal}
+.close{display:none}
+.foot{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px}
+.foot .sp{flex:1}
+.rb{min-height:40px;padding:0 16px;border-radius:4px;border:1px solid #000;background:linear-gradient(#c33a26,#7d150c 60%,#5a0e07);color:#f6d55a;font:600 15px/1 "Alegreya Sans",sans-serif;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px var(--bronze2)}
+.rb:hover{background:linear-gradient(#d84a33,#93200f 60%,#6a120a)}
+.rb:disabled{filter:grayscale(1);opacity:.5;cursor:default}
+.sync{align-self:center;font-size:13px;color:#8d8577;padding:0 6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);display:flex;gap:12px;align-items:center;padding:8px 10px 8px 16px;border-radius:6px;background:#121110;color:var(--gold);box-shadow:0 0 0 1px var(--bronze),0 8px 30px #000;transition:transform .3s;z-index:20;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0)}
+dialog{border:0;border-radius:6px;padding:18px;background:var(--page);color:var(--ink);box-shadow:0 0 0 2px var(--bronze2),0 20px 60px #000;width:min(640px,calc(100% - 32px));font-family:Alegreya,serif}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h3{font:700 20px Cinzel,serif;margin:0 0 8px}
+dialog textarea{width:100%;min-height:200px;font:13px/1.4 ui-monospace,Menlo,monospace;background:#f6ecd2;border:1px solid var(--soft);border-radius:4px;padding:8px}
+dialog .foot .rb{flex:1 1 auto}
+.ghf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.ghf label{display:grid;gap:2px;font-size:15px;color:var(--soft)}
+.ghf input{min-height:40px;padding:0 8px;font-size:16px;background:#f6ecd2;border:1px solid var(--soft);border-radius:4px;color:var(--ink)}
+@media(max-width:760px){.wrap{padding:0;align-items:stretch}.win{height:100%;max-width:none;border-radius:0}.panes{grid-template-columns:minmax(0,1fr)}.page{position:fixed;inset:auto 0 0 0;max-height:88%;z-index:10;border-radius:10px 10px 0 0;box-shadow:0 -10px 40px #000,0 0 0 2px var(--bronze2);transform:translateY(105%);transition:transform .3s}.page.open{transform:none}.close{display:block;position:sticky;top:0;float:right;width:40px;height:40px;margin:-8px -8px 0 0;border:1px solid var(--soft);border-radius:50%;background:var(--page2);color:var(--ink);font-size:20px}.bar{grid-template-columns:1fr auto}.bar h1{grid-column:1;grid-row:1;justify-self:start;padding:6px 12px}.lvl{grid-column:1/3;grid-row:2}.count{grid-column:2;grid-row:1}.foot .sync{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="win">
+  <div class="bar">
+    <div class="lvl" title="Finish quests to earn renown">
+      <div class="badge" id="lvl">1</div>
+      <div class="xpw"><span id="lvlname">Wandering novice</span> · <span id="xptxt">0 / 100</span><div class="xpbar"><i id="xpfill" style="width:0"></i></div></div>
+    </div>
+    <h1>Quest Log</h1>
+    <div class="count" id="count">Quests: 0</div>
+  </div>
+  <div class="panes">
+    <section class="left" aria-label="Quests">
+      <div class="ltop">
+        <select id="realm" aria-label="Show realm"></select>
+        <input id="search" type="search" placeholder="Search" aria-label="Search quests">
+      </div>
+      <div class="tabs" id="filt">
+        <button class="tab" data-f="active" aria-pressed="true">Active</button>
+        <button class="tab" data-f="today">Due soon</button>
+        <button class="tab" data-f="pinned">Tracked</button>
+        <button class="tab" data-f="done">Completed</button>
+      </div>
+      <div class="qs" id="quests"></div>
+      <form class="lfoot" id="addrealm"><input id="rname" placeholder="New realm (project)" aria-label="New project name" maxlength="60"><button class="rb">Add</button></form>
+    </section>
+    <section class="page" id="detail" aria-label="Quest details"></section>
+  </div>
+  <div class="foot">
+    <button class="rb" id="abandon">Abandon</button>
+    <button class="rb" id="pin">Track</button>
+    <button class="rb" id="newq">New quest</button>
+    <span class="sp"></span>
+    <span class="sync" id="sync">Saved on this device</span>
+    <button class="rb" id="install" hidden>Install app</button>
+    <button class="rb" id="backup">Backup</button>
+    <button class="rb" id="complete">Complete</button>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button class="rb" id="undo">Undo</button></div>
+<dialog id="dlg">
+  <h3>Backup your log</h3>
+  <p style="margin:0 0 10px">Copy the log as JSON to keep a backup, or paste a backup here and restore it. Markdown suits a GitHub repo or notes.</p>
+  <textarea id="dump" aria-label="Backup data"></textarea>
+  <div class="foot">
+    <button class="rb" id="cpjson">Copy JSON</button>
+    <button class="rb" id="cpmd">Copy Markdown</button>
+    <button class="rb" id="dl" hidden>Download .json</button>
+    <button class="rb" id="restore">Restore pasted JSON</button>
+    <button class="rb" id="dclose">Close</button>
+  </div>
+  <p id="dnote" style="font-style:italic"></p>
+  <div id="ghbox" hidden>
+    <h3 style="margin-top:14px">GitHub sync</h3>
+    <p style="margin:0 0 8px">Saves your log as a JSON file in a <b>private</b> GitHub repo, so it follows you to every browser. Use a fine-grained token with <i>Contents: read and write</i> on that one repo only. The token stays in this browser.</p>
+    <div class="ghf">
+      <label>Repo (owner/name)<input id="ghrepo" placeholder="arlecl/questlog-data" autocomplete="off"></label>
+      <label>File<input id="ghpath" placeholder="questlog.json" autocomplete="off"></label>
+      <label style="grid-column:1/-1">Token<input id="ghtoken" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+    </div>
+    <div class="foot"><button class="rb" id="ghsave">Connect and sync</button><button class="rb" id="ghoff">Disconnect</button></div>
+    <p id="ghnote" style="font-style:italic"></p>
+  </div>
+</dialog>
+<script>
+{
+const TIERS=[{k:0,n:"Errand",xp:10,c:"var(--t0)"},{k:1,n:"Quest",xp:25,c:"var(--t1)"},{k:2,n:"Heroic",xp:50,c:"var(--t2)"},{k:3,n:"Epic",xp:100,c:"var(--t3)"}];
+const RANKS=["Wandering novice","Village helper","Road-worn squire","Trusted sellsword","Captain of tasks","Keeper of many realms","Grand questmaster","Legend of the log"];
+const LS="questlog.v1";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>ymd(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const dayDiff=s=>{const [y,m,d]=s.split("-").map(Number);const a=new Date(y,m-1,d),b=new Date();b.setHours(0,0,0,0);return Math.round((a-b)/864e5)};
+
+function sample(){
+  const p=[{id:"p1",name:"Website relaunch"},{id:"p2",name:"Client onboarding"},{id:"p3",name:"Home renovation"}];
+  const q=o=>Object.assign({id:uid(),notes:"",tier:1,due:"",objectives:[],pinned:false,done:false,created:Date.now()},o);
+  return {sample:true,xp:135,projects:p,collapsed:{},quests:[
+    q({title:"Ship the new landing page",project:"p1",tier:3,due:addDays(4),pinned:true,notes:"Final copy is in the shared drive. Coordinate with design before launch, and warn support the day before.",objectives:[{t:"Approve hero copy",d:true},{t:"Mobile layout review",d:false},{t:"Set up redirects",d:false}]}),
+    q({title:"Fix broken contact form",project:"p1",tier:2,due:addDays(-1)}),
+    q({title:"Send welcome pack to new client",project:"p2",tier:1,due:addDays(0),objectives:[{t:"Contract signed",d:true},{t:"Kick-off call booked",d:false}]}),
+    q({title:"Collect access to their analytics",project:"p2",tier:0}),
+    q({title:"Get three quotes for the kitchen",project:"p3",tier:2,due:addDays(10)}),
+    q({title:"Renew passport",project:null,tier:1,due:addDays(21),pinned:true}),
+    q({title:"Reply to the accountant",project:null,tier:0,due:addDays(1)}),
+    q({title:"Draft quarterly plan",project:null,tier:2,done:true,doneAt:Date.now()-864e5})
+  ]};
+}
+
+let S,sel=null,realm="all",filt="active",query="",undoSnap=null,docRef=null,saveT=null,lastSaved="",writing=false,pending=false,downloads=null,desk=null;
+try{S=JSON.parse(localStorage.getItem(LS)||"null")}catch(e){S=null}
+if(!S||!Array.isArray(S.quests))S=sample();
+S.collapsed=S.collapsed||{};
+
+const $=id=>document.getElementById(id);
+const proj=id=>S.projects.find(p=>p.id===id);
+const tier=k=>TIERS[k]||TIERS[1];
+const cur=()=>S.quests.find(q=>q.id===sel);
+function level(){let xp=S.xp||0,l=1,need=100;while(xp>=need){xp-=need;l++;need=Math.round(need*1.35)}return{l,xp,need}}
+
+function save(){S.updated=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(docRef){clearTimeout(saveT);saveT=setTimeout(push,700)}if(gh){clearTimeout(ghT);ghT=setTimeout(ghPush,4000)}}
+// GitHub sync (used when the page is hosted outside Claude, e.g. GitHub Pages)
+const GHK="questlog.gh",inClaude=!!window.claude;
+let gh=null,ghSha=null,ghT=null,ghBusy=false,ghAgain=false,ghLast="";
+try{gh=JSON.parse(localStorage.getItem(GHK)||"null")}catch(e){}
+const b64e=s=>{const b=new TextEncoder().encode(s);let r="";for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(r)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+const ghUrl=()=>`https://api.github.com/repos/${gh.repo.split("/").map(encodeURIComponent).join("/")}/contents/${gh.path.split("/").map(encodeURIComponent).join("/")}`;
+const ghHdr=()=>({Authorization:"Bearer "+gh.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"});
+async function ghGet(){
+  const r=await fetch(ghUrl()+"?t="+Date.now(),{headers:ghHdr(),cache:"no-store"});
+  if(r.status===404){ghSha=null;return null}
+  if(!r.ok)throw new Error(r.status===401?"GitHub refused the token":"GitHub answered "+r.status);
+  const j=await r.json();ghSha=j.sha;return JSON.parse(b64d(j.content));
+}
+async function ghPush(){
+  if(!gh)return;const js=JSON.stringify(S);if(js===ghLast)return;
+  if(ghBusy){ghAgain=true;return}ghBusy=true;$("sync").textContent="Saving to GitHub…";
+  try{
+    for(let k=0;k<2;k++){
+      const r=await fetch(ghUrl(),{method:"PUT",headers:ghHdr(),body:JSON.stringify({message:"Update quest log",content:b64e(JSON.stringify(S,null,1)),...(ghSha?{sha:ghSha}:{})})});
+      if(r.ok){ghSha=(await r.json()).content.sha;ghLast=js;$("sync").textContent="Synced to GitHub";break}
+      if((r.status===409||r.status===422)&&k===0){await ghGet().catch(()=>{});continue}
+      throw new Error(r.status===401?"GitHub refused the token":r.status===404?"Repo not found or token has no access":"GitHub answered "+r.status);
+    }
+  }catch(e){$("sync").textContent="GitHub sync failed: "+e.message}
+  ghBusy=false;if(ghAgain){ghAgain=false;ghPush()}
+}
+async function ghPull(){
+  if(!gh)return;
+  try{const d=await ghGet();
+    if(d&&Array.isArray(d.quests)&&(d.updated||0)>(S.updated||0)){S=d;S.collapsed=S.collapsed||{};ghLast=JSON.stringify(S);try{localStorage.setItem(LS,ghLast)}catch(e){}if(sel&&!cur())sel=null;const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA/.test(a.tagName)))render();$("sync").textContent="Synced to GitHub"}
+    else if(!d||(S.updated||0)>(d.updated||0))await ghPush();
+    else{ghLast=JSON.stringify(S);$("sync").textContent="Synced to GitHub"}
+  }catch(e){$("sync").textContent="GitHub sync failed: "+e.message}
+}
+async function push(){
+  const js=JSON.stringify(S);if(js===lastSaved)return;
+  if(writing){pending=true;return}
+  writing=true;$("sync").textContent="Saving…";
+  try{await docRef.set({log:js,updated:Date.now()});lastSaved=js;$("sync").textContent="Synced to your account"}
+  catch(e){$("sync").textContent=e&&e.code==="quota_exceeded"?"Log too large to sync":"Saved on this device only"}
+  writing=false;if(pending){pending=false;push()}
+}
+function snap(msg){undoSnap=JSON.stringify(S);$("tmsg").textContent=msg;$("toast").classList.add("on");clearTimeout(snap.t);snap.t=setTimeout(()=>$("toast").classList.remove("on"),6000)}
+
+function visible(){
+  const q=query.toLowerCase();
+  return S.quests.filter(x=>{
+    if(realm==="global"&&x.project)return false;
+    if(realm!=="all"&&realm!=="global"&&x.project!==realm)return false;
+    if(filt==="done"?!x.done:x.done)return false;
+    if(filt==="today"&&!(x.due&&dayDiff(x.due)<=2))return false;
+    if(filt==="pinned"&&!x.pinned)return false;
+    if(q&&!(x.title+" "+x.notes+" "+x.objectives.map(o=>o.t).join(" ")).toLowerCase().includes(q))return false;
+    return true;
+  }).sort((a,b)=>filt==="done"?(b.doneAt||0)-(a.doneAt||0):(b.pinned-a.pinned)||(a.due||"9999").localeCompare(b.due||"9999")||b.tier-a.tier);
+}
+
+function renderHead(){
+  const L=level(),act=S.quests.filter(q=>!q.done).length;
+  $("lvl").textContent=L.l;$("lvlname").textContent=RANKS[Math.min(L.l-1,RANKS.length-1)];
+  $("xptxt").textContent=L.xp+" / "+L.need+" renown";$("xpfill").style.width=(L.xp/L.need*100)+"%";
+  $("count").textContent="Quests: "+act;
+  $("realm").innerHTML=`<option value="all">All realms</option><option value="global">Wanderings (no project)</option>${S.projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}`;
+  $("realm").value=realm;
+}
+function tag(x){
+  if(x.done)return`<span class="tag">Complete</span>`;
+  if(x.due){const d=dayDiff(x.due);if(d<0)return`<span class="tag late">${-d}d overdue</span>`;if(d===0)return`<span class="tag late">Today</span>`;if(d<=7)return`<span class="tag">${d===1?"Tomorrow":d+" days"}</span>`}
+  if(x.objectives.length)return`<span class="tag">${x.objectives.filter(o=>o.d).length}/${x.objectives.length}</span>`;
+  return x.pinned?`<span class="tag">Tracked</span>`:"";
+}
+const qrow=x=>`<button class="q${x.done?" done":""}" data-q="${esc(x.id)}" aria-current="${sel===x.id}" style="--tc:${tier(x.tier).c}"><span class="tt">${x.pinned&&!x.done?"★ ":""}${esc(x.title)}</span>${tag(x)}</button>`;
+function renderList(){
+  const v=visible();let h="";
+  const groups=[{id:"",name:"Wanderings"},...S.projects.map(p=>({id:p.id,name:p.name}))];
+  groups.forEach(g=>{const items=v.filter(x=>(x.project||"")===g.id);if(!items.length)return;const open=!S.collapsed[g.id||"_"];
+    h+=`<button class="grp" data-g="${esc(g.id||"_")}" aria-expanded="${open}"><span class="box">${open?"−":"+"}</span>${esc(g.name)}<span class="n">${items.length}</span></button>${open?items.map(qrow).join(""):""}`});
+  if(!v.length)h=`<p class="empty">${filt==="done"?"No completed quests here yet.":query?"No quest matches that search.":"The road is quiet. Press New quest to begin."}</p>`;
+  if(S.sample)h+=`<p class="note">These are example quests. <button class="linkbtn" id="clearsample">Clear examples</button></p>`;
+  $("quests").innerHTML=h;
+  const x=cur();$("abandon").disabled=$("pin").disabled=$("complete").disabled=!x;
+  $("pin").textContent=x&&x.pinned?"Untrack":"Track";$("complete").textContent=x&&x.done?"Reopen":"Complete";
+}
+function renderDetail(){
+  const x=cur(),el=$("detail");
+  if(!x){el.classList.remove("open");el.innerHTML=`<p class="empty" style="color:var(--soft)">Choose a quest from the log, or press <b>New quest</b>.<br><br>Shortcut: <b>N</b> starts a new quest.</p>`;return}
+  const t=tier(x.tier),od=x.objectives;
+  el.innerHTML=`<button class="close" id="dx" aria-label="Close quest">×</button>
+  <input class="ttl" id="f-title" value="${esc(x.title)}" aria-label="Quest title" maxlength="140">
+  <div class="line">
+    <label>Realm <select class="inkf" id="f-proj"><option value="">Wanderings</option>${S.projects.map(p=>`<option value="${esc(p.id)}"${p.id===x.project?" selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
+    <label>Due <input class="inkf" type="date" id="f-due" value="${esc(x.due)}"></label>
+  </div>
+  <h2>Objectives${od.length?` (${od.filter(o=>o.d).length}/${od.length})`:""}</h2>
+  ${od.map((o,i)=>`<div class="obj${o.d?" ok":""}"><input type="checkbox" data-o="${i}" ${o.d?"checked":""} aria-label="Done"><span>${esc(o.t)}</span><span class="st">${o.d?"1/1":"0/1"}</span><button class="x" data-ox="${i}" aria-label="Remove objective">×</button></div>`).join("")}
+  <form class="addobj" id="addobj"><input id="oname" placeholder="Add an objective…" aria-label="New objective" maxlength="200"></form>
+  <h2>Description</h2>
+  <textarea class="inkf" id="f-notes" placeholder="Write the quest text: context, links, who's waiting on it…" aria-label="Description">${esc(x.notes)}</textarea>
+  <h2>Rewards</h2>
+  <div class="rw"><span class="coin"><i>${t.xp}</i>Renown</span>
+  <label class="line" style="margin:0">Difficulty <select class="inkf" id="f-tier">${TIERS.map(o=>`<option value="${o.k}"${o.k===x.tier?" selected":""}>${o.n}</option>`).join("")}</select></label></div>
+  ${x.done?`<p style="color:var(--soft);font-style:italic">Completed ${new Date(x.doneAt||Date.now()).toLocaleDateString()}.</p>`:""}`;
+  el.classList.add("open");
+}
+function render(){renderHead();renderList();renderDetail()}
+
+function newQuest(){
+  const x={id:uid(),title:"New quest",project:(realm!=="all"&&realm!=="global")?realm:null,notes:"",tier:1,due:filt==="today"?today():"",objectives:[],pinned:filt==="pinned",done:false,created:Date.now()};
+  if(filt==="done"){filt="active";syncFilt()}
+  S.quests.unshift(x);sel=x.id;save();render();const t=$("f-title");t.focus();t.select();
+}
+const syncFilt=()=>document.querySelectorAll("#filt .tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filt));
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.f){filt=b.dataset.f;syncFilt();renderList();return}
+  if(b.dataset.g){S.collapsed[b.dataset.g]=!S.collapsed[b.dataset.g];save();renderList();return}
+  if(b.dataset.q){sel=b.dataset.q;renderList();renderDetail();return}
+  const x=cur();
+  if(b.dataset.ox&&x){snap("Objective removed");x.objectives.splice(+b.dataset.ox,1);save();renderDetail();renderList();return}
+  switch(b.id){
+    case"newq":newQuest();break;
+    case"dx":sel=null;renderList();renderDetail();break;
+    case"complete":if(!x)break;if(x.done){x.done=false;S.xp=Math.max(0,(S.xp||0)-tier(x.tier).xp)}else{snap("Quest complete! +"+tier(x.tier).xp+" renown");x.done=true;x.doneAt=Date.now();x.pinned=false;S.xp=(S.xp||0)+tier(x.tier).xp;x.objectives.forEach(o=>o.d=true)}save();render();break;
+    case"pin":if(x){x.pinned=!x.pinned;save();renderList()}break;
+    case"abandon":if(x){snap("Quest abandoned");S.quests=S.quests.filter(q=>q!==x);sel=null;save();render()}break;
+    case"undo":if(undoSnap){S=JSON.parse(undoSnap);undoSnap=null;save();render()}$("toast").classList.remove("on");break;
+    case"clearsample":snap("Examples cleared");S={xp:0,projects:[],quests:[],collapsed:{}};sel=null;realm="all";save();render();break;
+    case"backup":$("dump").value=JSON.stringify(S,null,2);$("dnote").textContent="";$("ghbox").hidden=inClaude;$("ghrepo").value=gh?.repo||"";$("ghpath").value=gh?.path||"questlog.json";$("ghtoken").value=gh?.token||"";$("ghnote").textContent=gh?"Connected to "+gh.repo+".":"";$("dlg").showModal();break;
+    case"ghsave":{const repo=$("ghrepo").value.trim().replace(/^https:\/\/github\.com\//,""),path=$("ghpath").value.trim()||"questlog.json",token=$("ghtoken").value.trim();
+      if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){$("ghnote").textContent="Fill in the repo as owner/name, and a token.";break}
+      gh={repo,path,token};try{localStorage.setItem(GHK,JSON.stringify(gh))}catch(e){}ghLast="";$("ghnote").textContent="Connecting…";
+      ghPull().then(()=>{$("ghnote").textContent=$("sync").textContent})}break;
+    case"ghoff":gh=null;try{localStorage.removeItem(GHK)}catch(e){}$("ghtoken").value="";$("ghnote").textContent="Disconnected. Your log stays in this browser.";$("sync").textContent="Saved in this browser";break;
+    case"dclose":$("dlg").close();break;
+    case"cpjson":copy(JSON.stringify(S,null,2),"JSON copied.");break;
+    case"cpmd":copy(md(),"Markdown copied.");break;
+    case"dl":dl();break;
+    case"restore":restore();break;
+    case"install":desk?.install?.request?.().catch(()=>{});break;
+  }
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="realm"){realm=t.value;sel=null;renderList();renderDetail();return}
+  const x=cur();if(!x)return;
+  if(t.dataset.o!==undefined){x.objectives[+t.dataset.o].d=t.checked;save();renderDetail();renderList();return}
+  if(t.id==="f-proj"){x.project=t.value||null;save();renderList()}
+  if(t.id==="f-tier"){if(x.done)S.xp+=tier(+t.value).xp-tier(x.tier).xp;x.tier=+t.value;save();render()}
+  if(t.id==="f-due"){x.due=t.value;save();renderList()}
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.id==="search"){query=t.value;renderList();return}
+  const x=cur();if(!x)return;
+  if(t.id==="f-title"){x.title=t.value||"Untitled quest";save();clearTimeout(renderList.t);renderList.t=setTimeout(renderList,250)}
+  if(t.id==="f-notes"){x.notes=t.value;save()}
+});
+document.addEventListener("submit",e=>{
+  e.preventDefault();
+  if(e.target.id==="addrealm"){const n=$("rname").value.trim();if(!n)return;const p={id:uid(),name:n};S.projects.push(p);realm=p.id;sel=null;$("rname").value="";save();render()}
+  if(e.target.id==="addobj"){const x=cur(),n=$("oname").value.trim();if(!x||!n)return;x.objectives.push({t:n,d:false});save();renderDetail();renderList();$("oname").focus()}
+});
+document.addEventListener("keydown",e=>{
+  if($("dlg").open)return;
+  if(e.key==="Escape"&&sel){sel=null;renderList();renderDetail()}
+  if((e.key==="n"||e.key==="N")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();newQuest()}
+});
+
+function md(){
+  const L=level();let o=`# Quest Log\n\nLevel ${L.l} · ${S.xp||0} renown\n`;
+  [{id:null,name:"Wanderings"},...S.projects].forEach(p=>{const qs=S.quests.filter(q=>(q.project||null)===p.id);if(!qs.length)return;o+=`\n## ${p.name}\n\n`;
+    qs.forEach(q=>{o+=`- [${q.done?"x":" "}] **${q.title}** (${tier(q.tier).n}${q.due?", due "+q.due:""}${q.pinned?", tracked":""})\n`;q.objectives.forEach(b=>o+=`  - [${b.d?"x":" "}] ${b.t}\n`);if(q.notes)o+=`  > ${q.notes.replace(/\n/g,"\n  > ")}\n`})});
+  return o;
+}
+async function copy(s,m){try{await navigator.clipboard.writeText(s);$("dnote").textContent=m}catch(e){$("dump").value=s;$("dump").select();$("dnote").textContent="Copy was blocked here. The text is selected above: press Ctrl/Cmd+C."}}
+function restore(){try{const d=JSON.parse($("dump").value);if(!Array.isArray(d.quests)||!Array.isArray(d.projects))throw 0;snap("Log restored");S=d;S.collapsed=S.collapsed||{};sel=null;realm="all";save();render();$("dlg").close()}catch(e){$("dnote").textContent="That doesn't look like a Quest Log backup."}}
+async function dl(){if(!downloads)return;try{await downloads.save({filename:"questlog-"+today()+".json",data:JSON.stringify(S,null,2)});$("dnote").textContent="Saved."}catch(e){$("dnote").textContent="Download was declined."}}
+
+render();
+if(!inClaude){$("sync").textContent="Saved in this browser";if(gh)ghPull();document.addEventListener("visibilitychange",()=>{if(!gh)return;if(document.hidden){clearTimeout(ghT);ghPush()}else ghPull()})}
+
+(async()=>{
+  try{downloads=await window.claude?.use?.("downloads");if(downloads)$("dl").hidden=false}catch(e){}
+  try{desk=await window.claude?.use?.("desktop");if(!desk?.fs&&desk?.install&&await desk.install.state()==="available")$("install").hidden=false}catch(e){}
+  let db=null;try{db=await window.claude?.use?.("db")}catch(e){}
+  if(!db)return;
+  docRef=db.doc("log/main");
+  const timer=setTimeout(()=>{$("sync").textContent="Account sync unreachable, saved on this device"},10000);
+  let first=true;
+  docRef.onSnapshot(s=>{
+    if(!s.metadata.fromCache)clearTimeout(timer);
+    if(s.exists){
+      const js=s.data().log;
+      if(typeof js==="string"&&js!==JSON.stringify(S)&&!s.metadata.hasPendingWrites){
+        try{const d=JSON.parse(js);if(Array.isArray(d.quests)){S=d;S.collapsed=S.collapsed||{};lastSaved=js;try{localStorage.setItem(LS,js)}catch(e){}if(sel&&!cur())sel=null;
+          const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA/.test(a.tagName)&&$("detail").contains(a)))render()}}catch(e){}
+      } else lastSaved=js;
+      $("sync").textContent="Synced to your account";
+    } else if(first&&!s.metadata.fromCache)push();
+    if(!s.metadata.fromCache)first=false;
+  },()=>{clearTimeout(timer);docRef=null;$("sync").textContent="Saved on this device only"});
+})();
+}
+</script>
+</body>
+</html>

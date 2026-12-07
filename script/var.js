@@ -77,7 +77,8 @@ var favorites = [
       ["offshore map", "https://map.4coffshore.com/offshorewind/", "off"], 
       ["line of sight calc", "https://support.saftehnika.com/en/pathcalculator", "los"], 
       ["no fly zones map", "https://apps.geocortex.com/webviewer/?app=1062438763fd493699b4857b9872c6c4&locale=en", "nofly"],
-      ["radiotowers", "https://towers.4kyk.be/", "rt"]
+      ["radiotowers", "https://towers.4kyk.be/", "rt"],
+      ["quest log", "https://arlecl.github.io/startpage/questlog/", "ql"]
     ]
   ],
   [ "5G",
