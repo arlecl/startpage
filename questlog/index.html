@@ -325,7 +325,7 @@ function renderList(){
   if(S.sample)h+=`<p class="note">These are example quests. <button class="linkbtn" id="clearsample">Clear examples</button></p>`;
   $("quests").innerHTML=h;
   const x=cur();$("abandon").disabled=$("pin").disabled=$("complete").disabled=!x;
-  $("pin").textContent=x&&x.pinned?"Untrack":"Track";$("dayb").disabled=!x||x.done;$("dayb").textContent=x&&onDay(x)?"Remove from Today":"Add to Today";$("complete").textContent=x&&x.done?"Reopen":"Complete";
+  $("pin").textContent=x&&x.pinned?"Untrack":"Track";{const auto=x&&!x.done&&x.due&&dayDiff(x.due)<=0;$("dayb").disabled=!x||x.done||auto;$("dayb").textContent=auto?(dayDiff(x.due)<0?"Overdue: always in Today":"Due today: in Today"):x&&onDay(x)?"Remove from Today":"Add to Today"}$("complete").textContent=x&&x.done?"Reopen":"Complete";
 }
 function renderDetail(){
   const x=cur(),el=$("detail");
