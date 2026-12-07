@@ -17,19 +17,19 @@
    COLOUR charcoal frame with bronze bevels, near-black list, parchment page, ink brown; difficulty grey, green, gold, orange; crimson buttons
    TYPE Cinzel for parchment headings, Alegreya for parchment text, Alegreya Sans for the list
    LAYOUT two panes inside one window on a laptop; on phones the list fills the window and the parchment slides up as a sheet */
-:root{color-scheme:dark;--stone:#26231f;--stone2:#3a352e;--bronze:#a98a4b;--bronze2:#5d4a26;--list:#0f0e0c;--hd:#c9c3b6;--page:#e9d8b0;--page2:#d9c28e;--ink:#2b1a0b;--soft:#6a5233;--gold:#f2cf4a;--red:#b0281c;--t0:#a3a3a3;--t1:#4fd34f;--t2:#f2cf4a;--t3:#ff8a2b}
+:root{color-scheme:dark;--fh:Cinzel,Georgia,serif;--fb:Alegreya,Georgia,serif;--fl:"Alegreya Sans",system-ui,sans-serif;--stone:#26231f;--stone2:#3a352e;--bronze:#a98a4b;--bronze2:#5d4a26;--list:#0f0e0c;--hd:#c9c3b6;--page:#e9d8b0;--page2:#d9c28e;--ink:#2b1a0b;--soft:#6a5233;--gold:#f2cf4a;--red:#b0281c;--t0:#a3a3a3;--t1:#4fd34f;--t2:#f2cf4a;--t3:#ff8a2b}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;color:#eee;font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;background:#151311;background-image:radial-gradient(ellipse at 50% -10%,#3b3024 0,transparent 55%),radial-gradient(ellipse at 50% 120%,#1f2a1d 0,transparent 55%)}
+body{margin:0;color:#eee;font:16px/1.45 var(--fl);overflow-x:clip;background:#151311;background-image:radial-gradient(ellipse at 50% -10%,#3b3024 0,transparent 55%),radial-gradient(ellipse at 50% 120%,#1f2a1d 0,transparent 55%)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .wrap{height:100%;display:flex;align-items:center;justify-content:center;padding:14px max(12px,2vw)}
 .win{width:100%;max-width:1100px;height:min(100%,820px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(#2e2a25,#1e1b18);border-radius:8px;padding:6px 10px 10px;box-shadow:inset 0 0 0 2px var(--bronze2),inset 0 0 0 3px #000,0 0 0 2px #000,0 20px 50px rgba(0,0,0,.75)}
 .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:4px 4px 8px}
-.bar h1{grid-column:2;margin:0;font:700 19px/1 Cinzel,Georgia,serif;color:var(--gold);text-shadow:0 1px 0 #000;letter-spacing:.03em;padding:6px 26px;background:linear-gradient(#141210,#2a2621);border:1px solid var(--bronze2);border-radius:4px}
+.bar h1{grid-column:2;margin:0;font:700 19px/1 var(--fh);color:var(--gold);text-shadow:0 1px 0 #000;letter-spacing:.03em;padding:6px 26px;background:linear-gradient(#141210,#2a2621);border:1px solid var(--bronze2);border-radius:4px}
 .lvl{grid-column:1;grid-row:1;display:flex;align-items:center;gap:8px}
-.badge{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 16px Cinzel,serif;color:#1b1206;background:radial-gradient(circle at 35% 30%,#fbe7a6,#c9a24a 55%,#6d5220);box-shadow:0 0 0 2px #000,0 0 0 3px var(--bronze)}
+.badge{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--fh);color:#1b1206;background:radial-gradient(circle at 35% 30%,#fbe7a6,#c9a24a 55%,#6d5220);box-shadow:0 0 0 2px #000,0 0 0 3px var(--bronze)}
 .xpw{flex:1;max-width:220px;font-size:13px;color:#cbbf9f}
 .xpbar{height:9px;border-radius:5px;background:#000;box-shadow:0 0 0 1px var(--bronze2);overflow:hidden;margin-top:2px}
 .xpbar i{display:block;height:100%;background:linear-gradient(#8b5cf6,#4c1d95);transition:width .6s ease}
@@ -59,9 +59,9 @@ button{cursor:pointer}
 .empty{padding:28px 14px;color:#8d8577;font-style:italic;text-align:center}
 .note{font-size:14px;color:#8d8577;padding:8px 10px}
 .linkbtn{border:0;background:none;color:var(--gold);text-decoration:underline;padding:0}
-.page{position:relative;overflow:auto;border-radius:4px;border:1px solid var(--bronze2);box-shadow:inset 0 0 0 1px #000;padding:18px clamp(16px,3vw,30px) 24px;color:var(--ink);font:17px/1.5 Alegreya,Georgia,serif;background:radial-gradient(ellipse at 50% 40%,var(--page) 55%,var(--page2) 100%);scrollbar-color:#8a6a3a transparent}
-.page h2{font:700 15px/1.2 Cinzel,serif;color:#3b2208;margin:20px 0 4px}
-.ttl{display:block;width:100%;margin:0;padding:2px 4px;border:1px solid transparent;border-radius:3px;background:none;font:700 clamp(22px,2.6vw,28px)/1.15 Cinzel,Georgia,serif;color:#2a1504}
+.page{position:relative;overflow:auto;border-radius:4px;border:1px solid var(--bronze2);box-shadow:inset 0 0 0 1px #000;padding:18px clamp(16px,3vw,30px) 24px;color:var(--ink);font:17px/1.5 var(--fb);background:radial-gradient(ellipse at 50% 40%,var(--page) 55%,var(--page2) 100%);scrollbar-color:#8a6a3a transparent}
+.page h2{font:700 15px/1.2 var(--fh);color:#3b2208;margin:20px 0 4px}
+.ttl{display:block;width:100%;margin:0;padding:2px 4px;border:1px solid transparent;border-radius:3px;background:none;font:700 clamp(22px,2.6vw,28px)/1.15 var(--fh);color:#2a1504}
 .inkf{border:1px solid transparent;border-radius:3px;background:none;color:var(--ink)}
 .inkf:hover,.ttl:hover{border-color:rgba(106,82,51,.35)}
 .inkf:focus,.ttl:focus{border-color:var(--soft);background:rgba(255,250,235,.5);outline:none}
@@ -77,22 +77,22 @@ button{cursor:pointer}
 .obj:hover .x{opacity:1}
 .addobj{display:flex;gap:6px;margin-top:4px}
 .addobj input{flex:1;min-height:38px;padding:0 6px;font-size:16px;border:1px dashed rgba(106,82,51,.5);border-radius:3px;background:none}
-textarea.inkf{width:100%;min-height:120px;padding:4px;resize:vertical;font:17px/1.5 Alegreya,Georgia,serif}
+textarea.inkf{width:100%;min-height:120px;padding:4px;resize:vertical;font:17px/1.5 var(--fb)}
 .rw{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .coin{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:6px;background:linear-gradient(#5b4128,#3a2816);color:#f4e3b5;box-shadow:inset 0 0 0 1px #000,0 0 0 1px var(--bronze)}
-.coin i{width:30px;height:30px;border-radius:5px;background:radial-gradient(circle at 35% 30%,#fbe7a6,#c9a24a 55%,#6d5220);box-shadow:inset 0 0 0 1px #000;display:grid;place-items:center;font:700 13px Cinzel,serif;color:#2a1504;font-style:normal}
+.coin i{width:30px;height:30px;border-radius:5px;background:radial-gradient(circle at 35% 30%,#fbe7a6,#c9a24a 55%,#6d5220);box-shadow:inset 0 0 0 1px #000;display:grid;place-items:center;font:700 13px var(--fh);color:#2a1504;font-style:normal}
 .close{display:none}
 .foot{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px}
 .foot .sp{flex:1}
-.rb{min-height:40px;padding:0 16px;border-radius:4px;border:1px solid #000;background:linear-gradient(#c33a26,#7d150c 60%,#5a0e07);color:#f6d55a;font:600 15px/1 "Alegreya Sans",sans-serif;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px var(--bronze2)}
+.rb{min-height:40px;padding:0 16px;border-radius:4px;border:1px solid #000;background:linear-gradient(#c33a26,#7d150c 60%,#5a0e07);color:#f6d55a;font:600 15px/1 var(--fl);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px var(--bronze2)}
 .rb:hover{background:linear-gradient(#d84a33,#93200f 60%,#6a120a)}
 .rb:disabled{filter:grayscale(1);opacity:.5;cursor:default}
 .sync{align-self:center;font-size:13px;color:#8d8577;padding:0 6px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);display:flex;gap:12px;align-items:center;padding:8px 10px 8px 16px;border-radius:6px;background:#121110;color:var(--gold);box-shadow:0 0 0 1px var(--bronze),0 8px 30px #000;transition:transform .3s;z-index:20;max-width:calc(100% - 32px)}
 .toast.on{transform:translate(-50%,0)}
-dialog{border:0;border-radius:6px;padding:18px;background:var(--page);color:var(--ink);box-shadow:0 0 0 2px var(--bronze2),0 20px 60px #000;width:min(640px,calc(100% - 32px));font-family:Alegreya,serif}
+dialog{border:0;border-radius:6px;padding:18px;background:var(--page);color:var(--ink);box-shadow:0 0 0 2px var(--bronze2),0 20px 60px #000;width:min(640px,calc(100% - 32px));font-family:var(--fb)}
 dialog::backdrop{background:rgba(0,0,0,.7)}
-dialog h3{font:700 20px Cinzel,serif;margin:0 0 8px}
+dialog h3{font:700 20px var(--fh);margin:0 0 8px}
 dialog textarea{width:100%;min-height:200px;font:13px/1.4 ui-monospace,Menlo,monospace;background:#f6ecd2;border:1px solid var(--soft);border-radius:4px;padding:8px}
 dialog .foot .rb{flex:1 1 auto}
 .ghf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
@@ -117,6 +117,7 @@ dialog .foot .rb{flex:1 1 auto}
     <section class="left" aria-label="Quests">
       <div class="ltop">
         <select id="realm" aria-label="Show project"></select>
+        <button class="rb" id="editp" title="Rename or delete this project" hidden>Edit</button>
         <input id="search" type="search" placeholder="Search" aria-label="Search quests">
       </div>
       <div class="tabs" id="filt">
@@ -137,14 +138,20 @@ dialog .foot .rb{flex:1 1 auto}
     <span class="sp"></span>
     <span class="sync" id="sync">Saved on this device</span>
     <button class="rb" id="install" hidden>Install app</button>
-    <button class="rb" id="backup">Backup</button>
+    <button class="rb" id="backup">Settings</button>
     <button class="rb" id="complete">Complete</button>
   </div>
 </div>
 </div>
+<dialog id="pdlg">
+  <h3>Edit project</h3>
+  <div class="ghf"><label>Name<input id="pname" maxlength="60" autocomplete="off"></label></div>
+  <div class="foot"><button class="rb" id="psave">Save name</button><button class="rb" id="pdel">Delete project</button><button class="rb" id="pcancel">Cancel</button></div>
+  <p id="pnote" style="font-style:italic"></p>
+</dialog>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button class="rb" id="undo">Undo</button></div>
 <dialog id="dlg">
-  <h3>Backup your log</h3>
+  <h3>Settings and backup</h3>
   <p style="margin:0 0 10px">Copy the log as JSON to keep a backup, or paste a backup here and restore it. Markdown suits a GitHub repo or notes.</p>
   <textarea id="dump" aria-label="Backup data"></textarea>
   <div class="foot">
@@ -155,6 +162,14 @@ dialog .foot .rb{flex:1 1 auto}
     <button class="rb" id="dclose">Close</button>
   </div>
   <p id="dnote" style="font-style:italic"></p>
+  <h3 style="margin-top:14px">Fonts</h3>
+  <p style="margin:0 0 8px">Use any font installed on this computer: type its name exactly as Windows shows it. Leave empty for the default. This is saved per device.</p>
+  <div class="ghf">
+    <label>Headings font<input id="fh" placeholder="Cinzel" autocomplete="off"></label>
+    <label>Text font<input id="fb" placeholder="Alegreya" autocomplete="off"></label>
+    <label>List font<input id="fl" placeholder="Alegreya Sans" autocomplete="off"></label>
+  </div>
+  <div class="foot"><button class="rb" id="fsave">Apply fonts</button><button class="rb" id="freset">Default fonts</button></div>
   <div id="ghbox" hidden>
     <h3 style="margin-top:14px">GitHub sync</h3>
     <p style="margin:0 0 8px">Saves your log as a JSON file in a <b>private</b> GitHub repo, so it follows you to every browser. Use a fine-grained token with <i>Contents: read and write</i> on that one repo only. The token stays in this browser.</p>
@@ -270,7 +285,7 @@ function renderHead(){
   $("xptxt").textContent=L.xp+" / "+L.need+" renown";$("xpfill").style.width=(L.xp/L.need*100)+"%";
   $("count").textContent="Quests: "+act;
   $("realm").innerHTML=`<option value="all">All projects</option><option value="global">Wanderings (no project)</option>${S.projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}`;
-  $("realm").value=realm;
+  $("realm").value=realm;$("editp").hidden=!proj(realm);
 }
 function tag(x){
   if(x.done)return`<span class="tag">Complete</span>`;
@@ -335,13 +350,21 @@ document.addEventListener("click",e=>{
     case"abandon":if(x){snap("Quest abandoned");S.quests=S.quests.filter(q=>q!==x);sel=null;save();render()}break;
     case"undo":if(undoSnap){S=JSON.parse(undoSnap);undoSnap=null;save();render()}$("toast").classList.remove("on");break;
     case"clearsample":snap("Examples cleared");S={xp:0,projects:[],quests:[],collapsed:{}};sel=null;realm="all";save();render();break;
-    case"backup":$("dump").value=JSON.stringify(S,null,2);$("dnote").textContent="";$("ghbox").hidden=inClaude;$("ghrepo").value=gh?.repo||"";$("ghpath").value=gh?.path||"questlog.json";$("ghtoken").value=gh?.token||"";$("ghnote").textContent=gh?"Connected to "+gh.repo+".":"";$("dlg").showModal();break;
+    case"backup":{const f=loadFonts();["fh","fb","fl"].forEach(k=>$(k).value=f[k]||"")}$("dump").value=JSON.stringify(S,null,2);$("dnote").textContent="";$("ghbox").hidden=inClaude;$("ghrepo").value=gh?.repo||"";$("ghpath").value=gh?.path||"questlog.json";$("ghtoken").value=gh?.token||"";$("ghnote").textContent=gh?"Connected to "+gh.repo+".":"";$("dlg").showModal();break;
     case"ghsave":{const repo=$("ghrepo").value.trim().replace(/^https:\/\/github\.com\//,""),path=$("ghpath").value.trim()||"questlog.json",token=$("ghtoken").value.trim();
       if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){$("ghnote").textContent="Fill in the repo as owner/name, and a token.";break}
       gh={repo,path,token};try{localStorage.setItem(GHK,JSON.stringify(gh))}catch(e){}ghLast="";$("ghnote").textContent="Connecting…";
       ghPull().then(()=>{$("ghnote").textContent=$("sync").textContent})}break;
     case"ghoff":gh=null;try{localStorage.removeItem(GHK)}catch(e){}$("ghtoken").value="";$("ghnote").textContent="Disconnected. Your log stays in this browser.";$("sync").textContent="Saved in this browser";break;
     case"dclose":$("dlg").close();break;
+    case"editp":{const p=proj(realm);if(!p)break;$("pname").value=p.name;$("pnote").textContent="";$("pdlg").showModal();$("pname").select();break}
+    case"pcancel":$("pdlg").close();break;
+    case"psave":{const p=proj(realm),n=$("pname").value.trim();if(!p)break;if(!n){$("pnote").textContent="Give the project a name.";break}p.name=n;save();render();$("pdlg").close();break}
+    case"pdel":{const p=proj(realm);if(!p)break;const k=S.quests.filter(q=>q.project===p.id).length;
+      if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Yes, delete";$("pnote").textContent=k?`Its ${k} quest${k>1?"s":""} will move to Wanderings.`:"This project has no quests.";break}
+      b.dataset.sure="";b.textContent="Delete project";snap("Project deleted");S.quests.forEach(q=>{if(q.project===p.id)q.project=null});S.projects=S.projects.filter(x=>x!==p);realm="all";sel=null;save();render();$("pdlg").close();break}
+    case"fsave":{const f={fh:$("fh").value.trim(),fb:$("fb").value.trim(),fl:$("fl").value.trim()};try{localStorage.setItem(FK,JSON.stringify(f))}catch(e){}applyFonts(f);$("dnote").textContent="Fonts applied.";break}
+    case"freset":try{localStorage.removeItem(FK)}catch(e){}["fh","fb","fl"].forEach(k=>$(k).value="");applyFonts({});$("dnote").textContent="Default fonts restored.";break;
     case"cpjson":copy(JSON.stringify(S,null,2),"JSON copied.");break;
     case"cpmd":copy(md(),"Markdown copied.");break;
     case"dl":dl();break;
@@ -351,7 +374,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
   const t=e.target;
-  if(t.id==="realm"){realm=t.value;sel=null;renderList();renderDetail();return}
+  if(t.id==="realm"){realm=t.value;sel=null;$("editp").hidden=!proj(realm);renderList();renderDetail();return}
   const x=cur();if(!x)return;
   if(t.dataset.o!==undefined){x.objectives[+t.dataset.o].d=t.checked;save();renderDetail();renderList();return}
   if(t.id==="f-proj"){x.project=t.value||null;save();renderList()}
@@ -386,6 +409,12 @@ async function copy(s,m){try{await navigator.clipboard.writeText(s);$("dnote").t
 function restore(){try{const d=JSON.parse($("dump").value);if(!Array.isArray(d.quests)||!Array.isArray(d.projects))throw 0;snap("Log restored");S=d;S.collapsed=S.collapsed||{};sel=null;realm="all";save();render();$("dlg").close()}catch(e){$("dnote").textContent="That doesn't look like a Quest Log backup."}}
 async function dl(){if(!downloads)return;try{await downloads.save({filename:"questlog-"+today()+".json",data:JSON.stringify(S,null,2)});$("dnote").textContent="Saved."}catch(e){$("dnote").textContent="Download was declined."}}
 
+// custom fonts, per device
+const FK="questlog.fonts",DEF={fh:"Cinzel,Georgia,serif",fb:"Alegreya,Georgia,serif",fl:'"Alegreya Sans",system-ui,sans-serif'};
+function loadFonts(){try{return JSON.parse(localStorage.getItem(FK)||"{}")||{}}catch(e){return{}}}
+function applyFonts(f){for(const k in DEF){const v=(f[k]||"").replace(/[^\w .-]/g,"").trim();document.documentElement.style.setProperty("--"+k,v?`"${v}",${DEF[k]}`:DEF[k])}}
+applyFonts(loadFonts());
+$("pdlg").addEventListener("close",()=>{const b=$("pdel");b.dataset.sure="";b.textContent="Delete project"});
 render();
 if(!inClaude&&"serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 if(!inClaude){$("sync").textContent="Saved in this browser";if(gh)ghPull();document.addEventListener("visibilitychange",()=>{if(!gh)return;if(document.hidden){clearTimeout(ghT);ghPush()}else ghPull()})}
