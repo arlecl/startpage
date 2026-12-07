@@ -38,15 +38,19 @@ button{cursor:pointer}
 .left{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:var(--list);border:1px solid var(--bronze2);box-shadow:inset 0 0 0 1px #000;border-radius:4px;min-height:0}
 .ltop{display:flex;gap:6px;padding:8px 8px 4px}
 .ltop select,.ltop input{min-height:40px;padding:0 10px;font-size:16px;background:#1b1916;border:1px solid #4a3f2c;border-radius:4px}
-.ltop select{flex:0 1 46%}.ltop input{flex:1}
+.ltop input{flex:1}
 .tabs{display:flex;gap:2px;padding:4px 8px 0;border-bottom:1px solid #3a3226;overflow-x:auto}
 .tab{flex:none;min-height:36px;padding:0 12px;border:1px solid #3a3226;border-bottom:0;border-radius:6px 6px 0 0;background:#191714;color:#bdb3a0;font-size:15px}
 .tab[aria-pressed=true]{background:#2b261f;color:var(--gold)}
 .qs{overflow:auto;padding:6px 4px 10px;scrollbar-color:#5d4a26 #0f0e0c}
-.grp{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:2px 6px;border:0;background:none;color:var(--hd);font-size:16px;text-align:left}
-.grp:hover{color:#fff}
+.grp{display:flex;align-items:center;gap:2px;padding-right:4px}
+.gt{flex:1;display:flex;align-items:center;gap:8px;min-height:32px;padding:2px 6px;border:0;background:none;color:var(--hd);font-size:16px;text-align:left}
+.gi{flex:none;width:30px;height:30px;border:0;border-radius:4px;background:none;color:#8d8577;font-size:15px;opacity:.55}
+.grp:hover .gi,.gi:focus-visible{opacity:1}.gi:hover{color:var(--gold);background:#1f1c18}
+.gempty{margin:0;padding:0 8px 4px 29px;font-size:14px;color:#6f685c;font-style:italic}
+.gt:hover{color:#fff}
 .box{flex:none;width:15px;height:15px;display:grid;place-items:center;border-radius:3px;background:linear-gradient(#c8392b,#7a1a12);box-shadow:0 0 0 1px #000;color:#fff;font:700 12px/1 system-ui;font-family:system-ui}
-.grp .n{margin-left:auto;font-size:13px;color:#8d8577}
+.gt .n{margin-left:auto;font-size:13px;color:#8d8577}
 .q{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:30px;padding:2px 8px 2px 29px;border:0;background:none;text-align:left;color:var(--tc);font-size:16px}
 .q:hover{background:linear-gradient(90deg,rgba(255,255,255,.1),transparent)}
 .q[aria-current=true]{background:linear-gradient(90deg,rgba(242,207,74,.35),rgba(242,207,74,.08) 70%,transparent);color:#fff6cf}
@@ -116,8 +120,6 @@ dialog .foot .rb{flex:1 1 auto}
   <div class="panes">
     <section class="left" aria-label="Quests">
       <div class="ltop">
-        <select id="realm" aria-label="Show project"></select>
-        <button class="rb" id="editp" title="Rename or delete this project" hidden>Edit</button>
         <input id="search" type="search" placeholder="Search" aria-label="Search quests">
       </div>
       <div class="tabs" id="filt">
@@ -209,7 +211,7 @@ function sample(){
   ]};
 }
 
-let S,sel=null,realm="all",filt="active",query="",undoSnap=null,docRef=null,saveT=null,lastSaved="",writing=false,pending=false,downloads=null,desk=null;
+let editId=null,S,sel=null,realm="all",filt="active",query="",undoSnap=null,docRef=null,saveT=null,lastSaved="",writing=false,pending=false,downloads=null,desk=null;
 try{S=JSON.parse(localStorage.getItem(LS)||"null")}catch(e){S=null}
 if(!S||!Array.isArray(S.quests))S=sample();
 S.collapsed=S.collapsed||{};
@@ -284,8 +286,7 @@ function renderHead(){
   $("lvl").textContent=L.l;$("lvlname").textContent=RANKS[Math.min(L.l-1,RANKS.length-1)];
   $("xptxt").textContent=L.xp+" / "+L.need+" renown";$("xpfill").style.width=(L.xp/L.need*100)+"%";
   $("count").textContent="Quests: "+act;
-  $("realm").innerHTML=`<option value="all">All projects</option><option value="global">Wanderings (no project)</option>${S.projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}`;
-  $("realm").value=realm;$("editp").hidden=!proj(realm);
+
 }
 function tag(x){
   if(x.done)return`<span class="tag">Complete</span>`;
@@ -297,9 +298,8 @@ const qrow=x=>`<button class="q${x.done?" done":""}" data-q="${esc(x.id)}" aria-
 function renderList(){
   const v=visible();let h="";
   const groups=[{id:"",name:"Wanderings"},...S.projects.map(p=>({id:p.id,name:p.name}))];
-  groups.forEach(g=>{const items=v.filter(x=>(x.project||"")===g.id);if(!items.length)return;const open=!S.collapsed[g.id||"_"];
-    h+=`<button class="grp" data-g="${esc(g.id||"_")}" aria-expanded="${open}"><span class="box">${open?"−":"+"}</span>${esc(g.name)}<span class="n">${items.length}</span></button>${open?items.map(qrow).join(""):""}`});
-  if(!v.length)h=`<p class="empty">${filt==="done"?"No completed quests here yet.":query?"No quest matches that search.":"The road is quiet. Press New quest to begin."}</p>`;
+  groups.forEach(g=>{const items=v.filter(x=>(x.project||"")===g.id);const open=!S.collapsed[g.id||"_"];
+    h+=`<div class="grp"><button class="gt" data-g="${esc(g.id||"_")}" aria-expanded="${open}"><span class="box">${open?"−":"+"}</span>${esc(g.name)}<span class="n">${items.length}</span></button><button class="gi" data-addq="${esc(g.id||"_")}" title="New quest in ${esc(g.name)}" aria-label="New quest in ${esc(g.name)}">+</button>${g.id?`<button class="gi" data-editp="${esc(g.id)}" title="Rename or delete ${esc(g.name)}" aria-label="Edit project ${esc(g.name)}">✎</button>`:`<span class="gi" aria-hidden="true"></span>`}</div>${open?(items.length?items.map(qrow).join(""):`<p class="gempty">${filt==="done"?"Nothing completed yet":query?"No matches":"No quests"}</p>`):""}`});
   if(S.sample)h+=`<p class="note">These are example quests. <button class="linkbtn" id="clearsample">Clear examples</button></p>`;
   $("quests").innerHTML=h;
   const x=cur();$("abandon").disabled=$("pin").disabled=$("complete").disabled=!x;
@@ -328,8 +328,8 @@ function renderDetail(){
 }
 function render(){renderHead();renderList();renderDetail()}
 
-function newQuest(){
-  const x={id:uid(),title:"New quest",project:(realm!=="all"&&realm!=="global")?realm:null,notes:"",tier:1,due:filt==="today"?today():"",objectives:[],pinned:filt==="pinned",done:false,created:Date.now()};
+function newQuest(pid){
+  const x={id:uid(),title:"New quest",project:pid!==undefined?pid:(cur()?.project??null),notes:"",tier:1,due:filt==="today"?today():"",objectives:[],pinned:filt==="pinned",done:false,created:Date.now()};
   if(filt==="done"){filt="active";syncFilt()}
   S.quests.unshift(x);sel=x.id;save();render();const t=$("f-title");t.focus();t.select();
 }
@@ -339,6 +339,8 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.f){filt=b.dataset.f;syncFilt();renderList();return}
   if(b.dataset.g){S.collapsed[b.dataset.g]=!S.collapsed[b.dataset.g];save();renderList();return}
+  if(b.dataset.addq){const g=b.dataset.addq;S.collapsed[g]=false;newQuest(g==="_"?null:g);return}
+  if(b.dataset.editp){editId=b.dataset.editp;const p=proj(editId);if(!p)return;$("pname").value=p.name;$("pnote").textContent="";$("pdlg").showModal();$("pname").select();return}
   if(b.dataset.q){sel=b.dataset.q;renderList();renderDetail();return}
   const x=cur();
   if(b.dataset.ox&&x){snap("Objective removed");x.objectives.splice(+b.dataset.ox,1);save();renderDetail();renderList();return}
@@ -357,10 +359,9 @@ document.addEventListener("click",e=>{
       ghPull().then(()=>{$("ghnote").textContent=$("sync").textContent})}break;
     case"ghoff":gh=null;try{localStorage.removeItem(GHK)}catch(e){}$("ghtoken").value="";$("ghnote").textContent="Disconnected. Your log stays in this browser.";$("sync").textContent="Saved in this browser";break;
     case"dclose":$("dlg").close();break;
-    case"editp":{const p=proj(realm);if(!p)break;$("pname").value=p.name;$("pnote").textContent="";$("pdlg").showModal();$("pname").select();break}
     case"pcancel":$("pdlg").close();break;
-    case"psave":{const p=proj(realm),n=$("pname").value.trim();if(!p)break;if(!n){$("pnote").textContent="Give the project a name.";break}p.name=n;save();render();$("pdlg").close();break}
-    case"pdel":{const p=proj(realm);if(!p)break;const k=S.quests.filter(q=>q.project===p.id).length;
+    case"psave":{const p=proj(editId),n=$("pname").value.trim();if(!p)break;if(!n){$("pnote").textContent="Give the project a name.";break}p.name=n;save();render();$("pdlg").close();break}
+    case"pdel":{const p=proj(editId);if(!p)break;const k=S.quests.filter(q=>q.project===p.id).length;
       if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Yes, delete";$("pnote").textContent=k?`Its ${k} quest${k>1?"s":""} will move to Wanderings.`:"This project has no quests.";break}
       b.dataset.sure="";b.textContent="Delete project";snap("Project deleted");S.quests.forEach(q=>{if(q.project===p.id)q.project=null});S.projects=S.projects.filter(x=>x!==p);realm="all";sel=null;save();render();$("pdlg").close();break}
     case"fsave":{const f={fh:$("fh").value.trim(),fb:$("fb").value.trim(),fl:$("fl").value.trim()};try{localStorage.setItem(FK,JSON.stringify(f))}catch(e){}applyFonts(f);$("dnote").textContent="Fonts applied.";break}
@@ -374,7 +375,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
   const t=e.target;
-  if(t.id==="realm"){realm=t.value;sel=null;$("editp").hidden=!proj(realm);renderList();renderDetail();return}
+  
   const x=cur();if(!x)return;
   if(t.dataset.o!==undefined){x.objectives[+t.dataset.o].d=t.checked;save();renderDetail();renderList();return}
   if(t.id==="f-proj"){x.project=t.value||null;save();renderList()}
@@ -390,7 +391,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("submit",e=>{
   e.preventDefault();
-  if(e.target.id==="addrealm"){const n=$("rname").value.trim();if(!n)return;const p={id:uid(),name:n};S.projects.push(p);realm=p.id;sel=null;$("rname").value="";save();render()}
+  if(e.target.id==="addrealm"){const n=$("rname").value.trim();if(!n)return;const p={id:uid(),name:n};S.projects.push(p);$("rname").value="";save();render()}
   if(e.target.id==="addobj"){const x=cur(),n=$("oname").value.trim();if(!x||!n)return;x.objectives.push({t:n,d:false});save();renderDetail();renderList();$("oname").focus()}
 });
 document.addEventListener("keydown",e=>{
