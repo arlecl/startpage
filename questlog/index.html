@@ -319,8 +319,9 @@ const qrow=x=>`<button class="q${x.done?" done":""}" data-q="${esc(x.id)}" aria-
 function renderList(){
   const v=visible();let h="";
   const groups=[{id:"",name:"Wanderings"},...S.projects.map(p=>({id:p.id,name:p.name}))];
-  groups.forEach(g=>{const items=v.filter(x=>(x.project||"")===g.id);const open=!S.collapsed[g.id||"_"];
+  groups.forEach(g=>{const items=v.filter(x=>(x.project||"")===g.id);if(filt==="myday"&&!items.length)return;const open=!S.collapsed[g.id||"_"];
     h+=`<div class="grp"><button class="gt" data-g="${esc(g.id||"_")}" aria-expanded="${open}"><span class="box">${open?"−":"+"}</span>${esc(g.name)}<span class="n">${items.length}</span></button><button class="gi" data-addq="${esc(g.id||"_")}" title="New quest in ${esc(g.name)}" aria-label="New quest in ${esc(g.name)}">+</button>${g.id?`<button class="gi" data-editp="${esc(g.id)}" title="Rename or delete ${esc(g.name)}" aria-label="Edit project ${esc(g.name)}">✎</button>`:`<span class="gi" aria-hidden="true"></span>`}</div>${open?(items.length?items.map(qrow).join(""):`<p class="gempty">${filt==="done"?"Nothing completed yet":query?"No matches":"No quests"}</p>`):""}`});
+  if(filt==="myday"&&!v.length)h=`<p class="empty">Nothing planned for today. Select a quest and click <b>Add to Today</b>.</p>`;
   if(S.sample)h+=`<p class="note">These are example quests. <button class="linkbtn" id="clearsample">Clear examples</button></p>`;
   $("quests").innerHTML=h;
   const x=cur();$("abandon").disabled=$("pin").disabled=$("complete").disabled=!x;
