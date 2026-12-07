@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quest Log</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#26231f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -383,6 +387,7 @@ function restore(){try{const d=JSON.parse($("dump").value);if(!Array.isArray(d.q
 async function dl(){if(!downloads)return;try{await downloads.save({filename:"questlog-"+today()+".json",data:JSON.stringify(S,null,2)});$("dnote").textContent="Saved."}catch(e){$("dnote").textContent="Download was declined."}}
 
 render();
+if(!inClaude&&"serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 if(!inClaude){$("sync").textContent="Saved in this browser";if(gh)ghPull();document.addEventListener("visibilitychange",()=>{if(!gh)return;if(document.hidden){clearTimeout(ghT);ghPush()}else ghPull()})}
 
 (async()=>{
