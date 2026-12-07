@@ -63,9 +63,12 @@ button{cursor:pointer}
 .empty{padding:28px 14px;color:#8d8577;font-style:italic;text-align:center}
 .note{font-size:14px;color:#8d8577;padding:8px 10px}
 .linkbtn{border:0;background:none;color:var(--gold);text-decoration:underline;padding:0}
-.page{position:relative;overflow:auto;border-radius:4px;border:1px solid var(--bronze2);box-shadow:inset 0 0 0 1px #000;padding:18px clamp(16px,3vw,30px) 24px;color:var(--ink);font:17px/1.5 var(--fb);background:radial-gradient(ellipse at 50% 40%,var(--page) 55%,var(--page2) 100%);scrollbar-color:#8a6a3a transparent}
-.page h2{font:700 15px/1.2 var(--fh);color:#3b2208;margin:20px 0 4px}
-.ttl{display:block;width:100%;margin:0;padding:2px 4px;border:1px solid transparent;border-radius:3px;background:none;font:700 clamp(22px,2.6vw,28px)/1.15 var(--fh);color:#2a1504}
+.page{position:relative;overflow:auto;border-radius:3px;border:1px solid #2a1a08;padding:22px clamp(18px,3.4vw,36px) 28px;color:#20140a;font:17px/1.55 var(--fb);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .2 0 0 0 0 .07 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .28 0 0 0 0 .1 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E"),radial-gradient(ellipse 70% 60% at 50% 42%,rgba(255,247,222,.6),transparent 70%),radial-gradient(ellipse 120% 100% at 50% 50%,#ecdcb3 45%,#d9bd85 75%,#a87c43 100%);background-attachment:local;box-shadow:0 0 0 2px var(--bronze2),inset 0 0 0 1px rgba(60,30,5,.6),inset 0 0 28px rgba(110,65,20,.55),inset 0 0 90px rgba(140,90,35,.35);scrollbar-color:#8a6a3a transparent}
+.page h2{font:700 18px/1.2 var(--fh);color:#3a1f05;margin:22px 0 6px;text-shadow:0 1px 0 rgba(255,245,215,.6)}
+.orn{display:flex;align-items:center;gap:10px;margin:14px 0 4px}.orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#7a5428 30%,#7a5428 70%,transparent)}.orn i{width:9px;height:9px;transform:rotate(45deg);background:#7a5428;box-shadow:0 0 0 3px rgba(236,220,179,.9),0 0 0 4px #7a5428}
+.hint{margin:6px 0 0;font-size:15px;font-style:italic;color:var(--soft)}
+.rep{color:#bdb3a0;font-size:14px}
+.ttl{display:block;width:100%;margin:0;padding:2px 4px;border:1px solid transparent;border-radius:3px;background:none;font:700 clamp(24px,2.8vw,32px)/1.15 var(--fh);color:#2a1504;text-shadow:0 1px 0 rgba(255,245,215,.6)}
 .inkf{border:1px solid transparent;border-radius:3px;background:none;color:var(--ink)}
 .inkf:hover,.ttl:hover{border-color:rgba(106,82,51,.35)}
 .inkf:focus,.ttl:focus{border-color:var(--soft);background:rgba(255,250,235,.5);outline:none}
@@ -73,7 +76,9 @@ button{cursor:pointer}
 .line label{display:flex;align-items:center;gap:4px}
 .line select,.line input{min-height:36px;padding:0 4px;font-size:16px}
 .obj{display:flex;align-items:flex-start;gap:8px;padding:2px 0}
-.obj input[type=checkbox]{flex:none;width:20px;height:20px;margin-top:4px;accent-color:#6b4a14}
+.obj input[type=checkbox]{flex:none;appearance:none;width:20px;height:20px;margin:4px 0 0;border:2px solid #6b4a14;border-radius:3px;background:rgba(255,248,225,.45);display:grid;place-items:center;cursor:pointer}
+.obj input[type=checkbox]:checked{background:#6b4a14}
+.obj input[type=checkbox]:checked::after{content:"✓";color:#f4e3b5;font:700 14px/1 system-ui}
 .obj span{flex:1;overflow-wrap:anywhere}
 .obj .st{flex:none;font-size:15px;color:var(--soft)}
 .obj.ok span{color:#5d6b3a}
@@ -123,6 +128,7 @@ dialog .foot .rb{flex:1 1 auto}
         <input id="search" type="search" placeholder="Search" aria-label="Search quests">
       </div>
       <div class="tabs" id="filt">
+        <button class="tab" data-f="myday" id="tabday">Today</button>
         <button class="tab" data-f="active" aria-pressed="true">Active</button>
         <button class="tab" data-f="today">Due soon</button>
         <button class="tab" data-f="pinned">Tracked</button>
@@ -136,6 +142,7 @@ dialog .foot .rb{flex:1 1 auto}
   <div class="foot">
     <button class="rb" id="abandon">Abandon</button>
     <button class="rb" id="pin">Track</button>
+    <button class="rb" id="dayb">Add to Today</button>
     <button class="rb" id="newq">New quest</button>
     <span class="sp"></span>
     <span class="sync" id="sync">Saved on this device</span>
@@ -268,17 +275,29 @@ async function push(){
 }
 function snap(msg){undoSnap=JSON.stringify(S);$("tmsg").textContent=msg;$("toast").classList.add("on");clearTimeout(snap.t);snap.t=setTimeout(()=>$("toast").classList.remove("on"),6000)}
 
+const onDay=x=>x.today===today();
+const inDay=x=>x.done?(onDay(x)&&x.doneAt&&ymd(new Date(x.doneAt))===today()):(onDay(x)||(x.due&&dayDiff(x.due)<=0));
+const REP={"":"Does not repeat",daily:"Every day",weekdays:"Every weekday",weekly:"Every week",monthly:"Every month",yearly:"Every year"};
+function nextDue(from,r){
+  const [y,m,d]=from.split("-").map(Number);let t=new Date(y,m-1,d);
+  const step=()=>{if(r==="daily")t.setDate(t.getDate()+1);else if(r==="weekdays"){do t.setDate(t.getDate()+1);while(t.getDay()===0||t.getDay()===6)}else if(r==="weekly")t.setDate(t.getDate()+7);
+    else if(r==="monthly"||r==="yearly"){const add=r==="monthly"?1:12,n=new Date(t.getFullYear(),t.getMonth()+add,1),last=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();n.setDate(Math.min(d,last));t=n}};
+  step();while(ymd(t)<=today()&&ymd(t)<=from)step();
+  while(ymd(t)<today())step();
+  return ymd(t);
+}
 function visible(){
   const q=query.toLowerCase();
   return S.quests.filter(x=>{
     if(realm==="global"&&x.project)return false;
     if(realm!=="all"&&realm!=="global"&&x.project!==realm)return false;
-    if(filt==="done"?!x.done:x.done)return false;
+    if(filt==="myday"){if(!inDay(x))return false}
+    else if(filt==="done"?!x.done:x.done)return false;
     if(filt==="today"&&!(x.due&&dayDiff(x.due)<=2))return false;
     if(filt==="pinned"&&!x.pinned)return false;
     if(q&&!(x.title+" "+x.notes+" "+x.objectives.map(o=>o.t).join(" ")).toLowerCase().includes(q))return false;
     return true;
-  }).sort((a,b)=>filt==="done"?(b.doneAt||0)-(a.doneAt||0):(b.pinned-a.pinned)||(a.due||"9999").localeCompare(b.due||"9999")||b.tier-a.tier);
+  }).sort((a,b)=>filt==="myday"?(a.done-b.done)||(a.due||"9999").localeCompare(b.due||"9999")||b.tier-a.tier:filt==="done"?(b.doneAt||0)-(a.doneAt||0):(b.pinned-a.pinned)||(a.due||"9999").localeCompare(b.due||"9999")||b.tier-a.tier);
 }
 
 function renderHead(){
@@ -286,15 +305,17 @@ function renderHead(){
   $("lvl").textContent=L.l;$("lvlname").textContent=RANKS[Math.min(L.l-1,RANKS.length-1)];
   $("xptxt").textContent=L.xp+" / "+L.need+" renown";$("xpfill").style.width=(L.xp/L.need*100)+"%";
   $("count").textContent="Quests: "+act;
+  const dn=S.quests.filter(q=>!q.done&&inDay(q)).length;$("tabday").textContent=dn?`Today (${dn})`:"Today";
 
 }
 function tag(x){
   if(x.done)return`<span class="tag">Complete</span>`;
   if(x.due){const d=dayDiff(x.due);if(d<0)return`<span class="tag late">${-d}d overdue</span>`;if(d===0)return`<span class="tag late">Today</span>`;if(d<=7)return`<span class="tag">${d===1?"Tomorrow":d+" days"}</span>`}
   if(x.objectives.length)return`<span class="tag">${x.objectives.filter(o=>o.d).length}/${x.objectives.length}</span>`;
+  if(onDay(x))return`<span class="tag">Today</span>`;
   return x.pinned?`<span class="tag">Tracked</span>`:"";
 }
-const qrow=x=>`<button class="q${x.done?" done":""}" data-q="${esc(x.id)}" aria-current="${sel===x.id}" style="--tc:${tier(x.tier).c}"><span class="tt">${x.pinned&&!x.done?"★ ":""}${esc(x.title)}</span>${tag(x)}</button>`;
+const qrow=x=>`<button class="q${x.done?" done":""}" data-q="${esc(x.id)}" aria-current="${sel===x.id}" style="--tc:${tier(x.tier).c}"><span class="tt">${x.pinned&&!x.done?"★ ":""}${esc(x.title)}${x.repeat?` <span class="rep" title="${REP[x.repeat]||""}">↻</span>`:""}</span>${tag(x)}</button>`;
 function renderList(){
   const v=visible();let h="";
   const groups=[{id:"",name:"Wanderings"},...S.projects.map(p=>({id:p.id,name:p.name}))];
@@ -303,7 +324,7 @@ function renderList(){
   if(S.sample)h+=`<p class="note">These are example quests. <button class="linkbtn" id="clearsample">Clear examples</button></p>`;
   $("quests").innerHTML=h;
   const x=cur();$("abandon").disabled=$("pin").disabled=$("complete").disabled=!x;
-  $("pin").textContent=x&&x.pinned?"Untrack":"Track";$("complete").textContent=x&&x.done?"Reopen":"Complete";
+  $("pin").textContent=x&&x.pinned?"Untrack":"Track";$("dayb").disabled=!x||x.done;$("dayb").textContent=x&&onDay(x)?"Remove from Today":"Add to Today";$("complete").textContent=x&&x.done?"Reopen":"Complete";
 }
 function renderDetail(){
   const x=cur(),el=$("detail");
@@ -314,7 +335,10 @@ function renderDetail(){
   <div class="line">
     <label>Project <select class="inkf" id="f-proj"><option value="">Wanderings</option>${S.projects.map(p=>`<option value="${esc(p.id)}"${p.id===x.project?" selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
     <label>Due <input class="inkf" type="date" id="f-due" value="${esc(x.due)}"></label>
+    <label>Repeats <select class="inkf" id="f-rep">${Object.entries(REP).map(([k,n])=>`<option value="${k}"${(x.repeat||"")===k?" selected":""}>${n}</option>`).join("")}</select></label>
   </div>
+  ${x.repeat&&!x.due?`<p class="hint">Tip: set a due date so the next one is scheduled from it. Otherwise it repeats from the day you complete it.</p>`:""}
+  <div class="orn" aria-hidden="true"><i></i></div>
   <h2>Objectives${od.length?` (${od.filter(o=>o.d).length}/${od.length})`:""}</h2>
   ${od.map((o,i)=>`<div class="obj${o.d?" ok":""}"><input type="checkbox" data-o="${i}" ${o.d?"checked":""} aria-label="Done"><span>${esc(o.t)}</span><span class="st">${o.d?"1/1":"0/1"}</span><button class="x" data-ox="${i}" aria-label="Remove objective">×</button></div>`).join("")}
   <form class="addobj" id="addobj"><input id="oname" placeholder="Add an objective…" aria-label="New objective" maxlength="200"></form>
@@ -329,7 +353,7 @@ function renderDetail(){
 function render(){renderHead();renderList();renderDetail()}
 
 function newQuest(pid){
-  const x={id:uid(),title:"New quest",project:pid!==undefined?pid:(cur()?.project??null),notes:"",tier:1,due:filt==="today"?today():"",objectives:[],pinned:filt==="pinned",done:false,created:Date.now()};
+  const x={id:uid(),title:"New quest",project:pid!==undefined?pid:(cur()?.project??null),notes:"",tier:1,due:filt==="today"?today():"",today:filt==="myday"?today():"",objectives:[],pinned:filt==="pinned",done:false,created:Date.now()};
   if(filt==="done"){filt="active";syncFilt()}
   S.quests.unshift(x);sel=x.id;save();render();const t=$("f-title");t.focus();t.select();
 }
@@ -347,8 +371,11 @@ document.addEventListener("click",e=>{
   switch(b.id){
     case"newq":newQuest();break;
     case"dx":sel=null;renderList();renderDetail();break;
-    case"complete":if(!x)break;if(x.done){x.done=false;S.xp=Math.max(0,(S.xp||0)-tier(x.tier).xp)}else{snap("Quest complete! +"+tier(x.tier).xp+" renown");x.done=true;x.doneAt=Date.now();x.pinned=false;S.xp=(S.xp||0)+tier(x.tier).xp;x.objectives.forEach(o=>o.d=true)}save();render();break;
+    case"complete":if(!x)break;if(x.done){x.done=false;S.xp=Math.max(0,(S.xp||0)-tier(x.tier).xp)}else{snap("Quest complete! +"+tier(x.tier).xp+" renown");x.done=true;x.doneAt=Date.now();S.xp=(S.xp||0)+tier(x.tier).xp;x.objectives.forEach(o=>o.d=true);
+      if(x.repeat){const n=JSON.parse(JSON.stringify(x));Object.assign(n,{id:uid(),done:false,doneAt:null,today:"",created:Date.now(),due:nextDue(x.due||today(),x.repeat)});n.objectives.forEach(o=>o.d=false);x.repeat="";S.quests.unshift(n);$("tmsg").textContent+=` Next one: ${n.due}.`}
+      x.pinned=false}save();render();break;
     case"pin":if(x){x.pinned=!x.pinned;save();renderList()}break;
+    case"dayb":if(x&&!x.done){x.today=onDay(x)?"":today();save();renderHead();renderList()}break;
     case"abandon":if(x){snap("Quest abandoned");S.quests=S.quests.filter(q=>q!==x);sel=null;save();render()}break;
     case"undo":if(undoSnap){S=JSON.parse(undoSnap);undoSnap=null;save();render()}$("toast").classList.remove("on");break;
     case"clearsample":snap("Examples cleared");S={xp:0,projects:[],quests:[],collapsed:{}};sel=null;realm="all";save();render();break;
@@ -380,7 +407,8 @@ document.addEventListener("change",e=>{
   if(t.dataset.o!==undefined){x.objectives[+t.dataset.o].d=t.checked;save();renderDetail();renderList();return}
   if(t.id==="f-proj"){x.project=t.value||null;save();renderList()}
   if(t.id==="f-tier"){if(x.done)S.xp+=tier(+t.value).xp-tier(x.tier).xp;x.tier=+t.value;save();render()}
-  if(t.id==="f-due"){x.due=t.value;save();renderList()}
+  if(t.id==="f-due"){x.due=t.value;save();render()}
+  if(t.id==="f-rep"){x.repeat=t.value;save();render()}
 });
 document.addEventListener("input",e=>{
   const t=e.target;
