@@ -79,11 +79,17 @@ button{cursor:pointer}
 .obj input[type=checkbox]{flex:none;appearance:none;width:20px;height:20px;margin:4px 0 0;border:2px solid #6b4a14;border-radius:3px;background:rgba(255,248,225,.45);display:grid;place-items:center;cursor:pointer}
 .obj input[type=checkbox]:checked{background:#6b4a14}
 .obj input[type=checkbox]:checked::after{content:"✓";color:#f4e3b5;font:700 14px/1 system-ui}
-.obj span{flex:1;overflow-wrap:anywhere}
+.obj .otx{flex:1;min-height:30px;padding:0 4px;font:inherit;font-size:17px}
+.obj.ok .otx{color:#5d6b3a;text-decoration:line-through;text-decoration-color:rgba(93,107,58,.6)}
+.grip{flex:none;width:16px;margin-top:4px;color:var(--soft);opacity:.45;cursor:grab;user-select:none;font-size:14px;letter-spacing:-3px}
+.obj:hover .grip{opacity:1}
+.obj.drag{opacity:.4}.obj.over{box-shadow:0 -2px 0 #6b4a14}
+.x:disabled{visibility:hidden}
 .obj .st{flex:none;font-size:15px;color:var(--soft)}
-.obj.ok span{color:#5d6b3a}
-.obj .x{flex:none;width:32px;height:32px;border:0;background:none;color:var(--soft);font-size:18px;opacity:.5}
-.obj:hover .x{opacity:1}
+.obj .x{flex:none;width:28px;height:30px;border:0;background:none;color:var(--soft);font-size:14px;opacity:0}
+.obj .x[data-ox]{font-size:18px}
+@media(hover:none){.obj .x{opacity:.6}}
+.obj:hover .x,.obj .x:focus-visible{opacity:1}
 .addobj{display:flex;gap:6px;margin-top:4px}
 .addobj input{flex:1;min-height:38px;padding:0 6px;font-size:16px;border:1px dashed rgba(106,82,51,.5);border-radius:3px;background:none}
 textarea.inkf{width:100%;min-height:120px;padding:4px;resize:vertical;font:17px/1.5 var(--fb)}
@@ -341,7 +347,7 @@ function renderDetail(){
   ${x.repeat&&!x.due?`<p class="hint">Tip: set a due date so the next one is scheduled from it. Otherwise it repeats from the day you complete it.</p>`:""}
   <div class="orn" aria-hidden="true"><i></i></div>
   <h2>Objectives${od.length?` (${od.filter(o=>o.d).length}/${od.length})`:""}</h2>
-  ${od.map((o,i)=>`<div class="obj${o.d?" ok":""}"><input type="checkbox" data-o="${i}" ${o.d?"checked":""} aria-label="Done"><span>${esc(o.t)}</span><span class="st">${o.d?"1/1":"0/1"}</span><button class="x" data-ox="${i}" aria-label="Remove objective">×</button></div>`).join("")}
+  <div id="objs">${od.map((o,i)=>`<div class="obj${o.d?" ok":""}" data-i="${i}"><span class="grip" draggable="true" title="Drag to reorder" aria-hidden="true">⋮⋮</span><input type="checkbox" data-o="${i}" ${o.d?"checked":""} aria-label="Done"><input class="inkf otx" data-ot="${i}" value="${esc(o.t)}" aria-label="Objective text" maxlength="200"><span class="st">${o.d?"1/1":"0/1"}</span><button class="x" data-om="${i}" data-dir="-1" aria-label="Move up"${i?"":" disabled"}>▲</button><button class="x" data-om="${i}" data-dir="1" aria-label="Move down"${i<od.length-1?"":" disabled"}>▼</button><button class="x" data-ox="${i}" aria-label="Remove objective">×</button></div>`).join("")}</div>
   <form class="addobj" id="addobj"><input id="oname" placeholder="Add an objective…" aria-label="New objective" maxlength="200"></form>
   <h2>Status</h2>
   <textarea class="inkf" id="f-notes" placeholder="Where does it stand? Progress, blockers, who you're waiting on…" aria-label="Status">${esc(x.notes)}</textarea>
@@ -368,6 +374,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.editp){editId=b.dataset.editp;const p=proj(editId);if(!p)return;$("pname").value=p.name;$("pnote").textContent="";$("pdlg").showModal();$("pname").select();return}
   if(b.dataset.q){sel=b.dataset.q;renderList();renderDetail();return}
   const x=cur();
+  if(b.dataset.om&&x){const i=+b.dataset.om,j=i+(+b.dataset.dir);if(j<0||j>=x.objectives.length)return;const a=x.objectives;[a[i],a[j]]=[a[j],a[i]];save();renderDetail();const f=document.querySelector(`[data-om="${j}"][data-dir="${b.dataset.dir}"]`);(f&&!f.disabled?f:$("oname"))?.focus();return}
   if(b.dataset.ox&&x){snap("Objective removed");x.objectives.splice(+b.dataset.ox,1);save();renderDetail();renderList();return}
   switch(b.id){
     case"newq":newQuest();break;
@@ -405,6 +412,7 @@ document.addEventListener("change",e=>{
   const t=e.target;
   
   const x=cur();if(!x)return;
+  if(t.dataset.ot!==undefined){if(!t.value.trim()){t.value=x.objectives[+t.dataset.ot]?.t||""}return}
   if(t.dataset.o!==undefined){x.objectives[+t.dataset.o].d=t.checked;save();renderDetail();renderList();return}
   if(t.id==="f-proj"){x.project=t.value||null;save();renderList()}
   if(t.id==="f-tier"){if(x.done)S.xp+=tier(+t.value).xp-tier(x.tier).xp;x.tier=+t.value;save();render()}
@@ -417,6 +425,7 @@ document.addEventListener("input",e=>{
   const x=cur();if(!x)return;
   if(t.id==="f-title"){x.title=t.value||"Untitled quest";save();clearTimeout(renderList.t);renderList.t=setTimeout(renderList,250)}
   if(t.id==="f-notes"){x.notes=t.value;save()}
+  if(t.dataset.ot!==undefined){const o=x.objectives[+t.dataset.ot];if(o&&t.value.trim()){o.t=t.value;save()}}
 });
 document.addEventListener("submit",e=>{
   e.preventDefault();
@@ -424,6 +433,7 @@ document.addEventListener("submit",e=>{
   if(e.target.id==="addobj"){const x=cur(),n=$("oname").value.trim();if(!x||!n)return;x.objectives.push({t:n,d:false});save();renderDetail();renderList();$("oname").focus()}
 });
 document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.dataset?.ot!==undefined){e.preventDefault();e.target.blur();return}
   if($("dlg").open)return;
   if(e.key==="Escape"&&sel){sel=null;renderList();renderDetail()}
   if((e.key==="n"||e.key==="N")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();newQuest()}
@@ -439,6 +449,12 @@ async function copy(s,m){try{await navigator.clipboard.writeText(s);$("dnote").t
 function restore(){try{const d=JSON.parse($("dump").value);if(!Array.isArray(d.quests)||!Array.isArray(d.projects))throw 0;snap("Log restored");S=d;S.collapsed=S.collapsed||{};sel=null;realm="all";save();render();$("dlg").close()}catch(e){$("dnote").textContent="That doesn't look like a Quest Log backup."}}
 async function dl(){if(!downloads)return;try{await downloads.save({filename:"questlog-"+today()+".json",data:JSON.stringify(S,null,2)});$("dnote").textContent="Saved."}catch(e){$("dnote").textContent="Download was declined."}}
 
+// drag to reorder objectives
+let dragI=null;
+$("detail").addEventListener("dragstart",e=>{const r=e.target.closest?.(".obj");if(!r||!e.target.classList.contains("grip"))return;dragI=+r.dataset.i;r.classList.add("drag");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",String(dragI));e.dataTransfer.setDragImage(r,10,10)}catch(_){}});
+$("detail").addEventListener("dragover",e=>{if(dragI===null)return;const r=e.target.closest(".obj");if(!r)return;e.preventDefault();document.querySelectorAll(".obj.over").forEach(o=>o.classList.remove("over"));r.classList.add("over")});
+$("detail").addEventListener("drop",e=>{if(dragI===null)return;e.preventDefault();const r=e.target.closest(".obj"),x=cur();if(r&&x){const to=+r.dataset.i;if(to!==dragI){const [m]=x.objectives.splice(dragI,1);x.objectives.splice(to,0,m);save()}}dragI=null;renderDetail()});
+$("detail").addEventListener("dragend",()=>{if(dragI!==null){dragI=null;renderDetail()}});
 // custom fonts, per device
 const FK="questlog.fonts",DEF={fh:"Cinzel,Georgia,serif",fb:"Alegreya,Georgia,serif",fl:'"Alegreya Sans",system-ui,sans-serif'};
 function loadFonts(){try{return JSON.parse(localStorage.getItem(FK)||"{}")||{}}catch(e){return{}}}
