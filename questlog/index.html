@@ -79,7 +79,7 @@ button{cursor:pointer}
 .obj input[type=checkbox]{flex:none;appearance:none;width:20px;height:20px;margin:4px 0 0;border:2px solid #6b4a14;border-radius:3px;background:rgba(255,248,225,.45);display:grid;place-items:center;cursor:pointer}
 .obj input[type=checkbox]:checked{background:#6b4a14}
 .obj input[type=checkbox]:checked::after{content:"✓";color:#f4e3b5;font:700 14px/1 system-ui}
-.obj .otx{flex:1;min-height:30px;padding:0 4px;font:inherit;font-size:17px}
+.obj .otx{flex:1;min-height:30px;padding:2px 4px;font:inherit;font-size:17px;line-height:1.4;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
 .obj.ok .otx{color:#5d6b3a;text-decoration:line-through;text-decoration-color:rgba(93,107,58,.6)}
 .grip{flex:none;width:16px;margin-top:4px;color:var(--soft);opacity:.45;cursor:grab;user-select:none;font-size:14px;letter-spacing:-3px}
 .obj:hover .grip{opacity:1}
@@ -347,7 +347,7 @@ function renderDetail(){
   ${x.repeat&&!x.due?`<p class="hint">Tip: set a due date so the next one is scheduled from it. Otherwise it repeats from the day you complete it.</p>`:""}
   <div class="orn" aria-hidden="true"><i></i></div>
   <h2>Objectives${od.length?` (${od.filter(o=>o.d).length}/${od.length})`:""}</h2>
-  <div id="objs">${od.map((o,i)=>`<div class="obj${o.d?" ok":""}" data-i="${i}"><span class="grip" draggable="true" title="Drag to reorder" aria-hidden="true">⋮⋮</span><input type="checkbox" data-o="${i}" ${o.d?"checked":""} aria-label="Done"><input class="inkf otx" data-ot="${i}" value="${esc(o.t)}" aria-label="Objective text" maxlength="200"><span class="st">${o.d?"1/1":"0/1"}</span><button class="x" data-om="${i}" data-dir="-1" aria-label="Move up"${i?"":" disabled"}>▲</button><button class="x" data-om="${i}" data-dir="1" aria-label="Move down"${i<od.length-1?"":" disabled"}>▼</button><button class="x" data-ox="${i}" aria-label="Remove objective">×</button></div>`).join("")}</div>
+  <div id="objs">${od.map((o,i)=>`<div class="obj${o.d?" ok":""}" data-i="${i}"><span class="grip" draggable="true" title="Drag to reorder" aria-hidden="true">⋮⋮</span><input type="checkbox" data-o="${i}" ${o.d?"checked":""} aria-label="Done"><textarea class="inkf otx" data-ot="${i}" rows="1" aria-label="Objective text" maxlength="500">${esc(o.t)}</textarea><span class="st">${o.d?"1/1":"0/1"}</span><button class="x" data-om="${i}" data-dir="-1" aria-label="Move up"${i?"":" disabled"}>▲</button><button class="x" data-om="${i}" data-dir="1" aria-label="Move down"${i<od.length-1?"":" disabled"}>▼</button><button class="x" data-ox="${i}" aria-label="Remove objective">×</button></div>`).join("")}</div>
   <form class="addobj" id="addobj"><input id="oname" placeholder="Add an objective…" aria-label="New objective" maxlength="200"></form>
   <h2>Status</h2>
   <textarea class="inkf" id="f-notes" placeholder="Where does it stand? Progress, blockers, who you're waiting on…" aria-label="Status">${esc(x.notes)}</textarea>
@@ -356,7 +356,10 @@ function renderDetail(){
   <label class="line" style="margin:0">Difficulty <select class="inkf" id="f-tier">${TIERS.map(o=>`<option value="${o.k}"${o.k===x.tier?" selected":""}>${o.n}</option>`).join("")}</select></label></div>
   ${x.done?`<p style="color:var(--soft);font-style:italic">Completed ${new Date(x.doneAt||Date.now()).toLocaleDateString()}.</p>`:""}`;
   el.classList.add("open");
+  el.querySelectorAll(".otx").forEach(fit);
 }
+function fit(t){t.style.height="0";t.style.height=(t.scrollHeight+2)+"px"}
+const refit=()=>document.querySelectorAll(".otx").forEach(fit);addEventListener("resize",refit);try{document.fonts.ready.then(refit);document.fonts.addEventListener("loadingdone",refit)}catch(e){}
 function render(){renderHead();renderList();renderDetail()}
 
 function newQuest(pid){
@@ -425,7 +428,7 @@ document.addEventListener("input",e=>{
   const x=cur();if(!x)return;
   if(t.id==="f-title"){x.title=t.value||"Untitled quest";save();clearTimeout(renderList.t);renderList.t=setTimeout(renderList,250)}
   if(t.id==="f-notes"){x.notes=t.value;save()}
-  if(t.dataset.ot!==undefined){const o=x.objectives[+t.dataset.ot];if(o&&t.value.trim()){o.t=t.value;save()}}
+  if(t.dataset.ot!==undefined){fit(t);const o=x.objectives[+t.dataset.ot];if(o&&t.value.trim()){o.t=t.value.replace(/\n/g," ");save()}}
 });
 document.addEventListener("submit",e=>{
   e.preventDefault();
